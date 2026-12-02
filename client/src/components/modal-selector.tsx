@@ -5,23 +5,31 @@ import {
   TouchableOpacity,
   View
 } from 'react-native';
+
+import { modalEspecialistasStyles } from '@/styles/modal-especialistas-styles';
 import { modalBaseStyles } from '@/styles/modal-base-styles';
-import { formatearHora12 } from '@/utils/formulario-utilidades';
 
 import Boton from './boton';
+import { ReactNode } from 'react';
 
 type Props = {
   visible: boolean,
+  titulo: string,
+  listaDatos: string[],
   alCerrar: () => void,
-  horasDisponibles: string[],
-  alSeleccionar: (hora: string) => void
+  alSeleccionar: (dato: string) => void
+  formatear?: (dato: string) => string
+  icono?: ReactNode
 };
 
-const ModalHora = ({
+const ModalSelector = ({
   visible,
+  titulo,
+  listaDatos,
   alCerrar,
-  horasDisponibles,
-  alSeleccionar
+  alSeleccionar,
+  formatear,
+  icono
 }: Props) => {
   return (
     <Modal
@@ -33,22 +41,30 @@ const ModalHora = ({
       <View style={modalBaseStyles.fondoModal}>
         <View style={modalBaseStyles.modalContenido}>
           <Text style={modalBaseStyles.tituloModal}>
-            Selecciona una hora
+            {titulo}
           </Text>
 
           <ScrollView style={modalBaseStyles.listaOpciones}>
-            {horasDisponibles.map((hora) => (
+            {listaDatos.map((dato) => (
               <TouchableOpacity
-                key={hora}
+                key={dato}
                 onPress={() => {
-                  alSeleccionar(hora);
+                  alSeleccionar(dato);
                   alCerrar();
                 }}
                 style={modalBaseStyles.opcion}
               >
-                <Text style={modalBaseStyles.textoOpcion}>
-                  {formatearHora12(hora)}
-                </Text>
+                <View style={modalEspecialistasStyles.filaEspecialista}>
+                  {icono && (
+                    <View style={modalEspecialistasStyles.circuloEspecialista}>
+                      {icono}
+                    </View>
+                  )}
+
+                  <Text style={modalBaseStyles.textoOpcion}>
+                    {formatear ? formatear(dato) : dato}
+                  </Text>
+                </View>
               </TouchableOpacity>
             ))}
           </ScrollView>
@@ -67,4 +83,4 @@ const ModalHora = ({
   );
 };
 
-export default ModalHora;
+export default ModalSelector;

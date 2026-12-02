@@ -1,9 +1,23 @@
 import * as usuarioServicio from "../services/usuarioServicio.js";
 
+const responderUsuario = (res, resultado) => {
+    if (resultado.usuarioNoEncontrado) {
+        return res.status(404).json({ error: "Usuario no encontrado." });
+    }
+
+    if (!resultado.exito) {
+        return res.status(400).json({ error: resultado.error });
+    }
+
+    res.json(resultado.usuario);
+};
+
 // Registra un nuevo usuario.
 export const registrarUsuario = async (req, res) => {
     try {
-        const resultado = await usuarioServicio.registrarUsuario(req.body);
+        const resultado = await usuarioServicio.registrarUsuario(
+            req.body, req.usuario
+        );
 
         if (!resultado.exito) {
             return res.status(400).json({
@@ -75,7 +89,9 @@ export const consultarUsuarioPorId = async (req, res) => {
 // Obtiene todos los usuarios registrados.
 export const listarUsuarios = async (req, res) => {
     try {
-        const resultado = await usuarioServicio.listarUsuarios();
+        const { rol, estado } = req.query;
+
+        const resultado = await usuarioServicio.listarUsuarios(rol, estado);
 
         return res.status(200).json(resultado);
 
@@ -104,6 +120,21 @@ export const obtenerPerfil = async (req, res) => {
     } catch (error) {
         res.status(500).json({
             error: "Error al obtener el perfil."
+        });
+    }
+};
+
+// Cuenta usuarios en estado activo
+export const contarUsuariosActivos = async (req, res) => {
+    try {
+        const resultado = await usuarioServicio.contarUsuariosActivos();
+
+        res.json(resultado.conteo);
+
+    } catch (error) {
+        console.error("Error al contar usuarios.", error);
+        res.status(500).json({
+            error: "Error al contar usuarios."
         });
     }
 };
@@ -154,6 +185,44 @@ export const actualizarContrasena = async (req, res) => {
     } catch (error) {
         res.status(500).json({
             error: "Error al actualizar la contraseña."
+        });
+    }
+};
+
+export const habilitarUsuario = async (req, res) => {
+    try {
+        const rolEjecutor = req.usuario.rol;
+        const idUsuario = Number(req.params.id);
+
+        const resultado = await usuarioServicio.habilitarUsuario(
+            idUsuario, rolEjecutor
+        );
+
+        responderUsuario(res, resultado);
+
+    } catch (error) {
+        console.error("Error al habilitar el usuario.", error);
+        res.status(500).json({
+            error: "Error al habilitar el usuario."
+        });
+    }
+};
+
+export const inhabilitarUsuario = async (req, res) => {
+    try {
+        const rolEjecutor = req.usuario.rol;
+        const idUsuario = Number(req.params.id);
+
+        const resultado = await usuarioServicio.inhabilitarUsuario(
+            idUsuario, rolEjecutor
+        );
+
+        responderUsuario(res, resultado);
+
+    } catch (error) {
+        console.error("Error al inhabilitar el usuario.", error);
+        res.status(500).json({
+            error: "Error al inhabilitar el usuario."
         });
     }
 };

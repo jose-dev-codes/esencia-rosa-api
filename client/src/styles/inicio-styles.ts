@@ -44,6 +44,18 @@ export const inicioStyles = StyleSheet.create({
     marginTop: 4,
     marginBottom: 6
   },
+  tituloSecundario: {
+    color: '#8F1568',
+    marginBottom: 0,
+    paddingLeft: 3,
+    fontFamily: 'Poppins_400Regular',
+  },
+  textoFecha: {
+    color: '#8F1568',
+    fontSize: 14,
+    fontFamily: 'Poppins_500Medium',
+    lineHeight: 20
+  },
   datoTarjeta: {
     color: '#5F5359',
     fontSize: 13,
@@ -107,4 +119,26 @@ export const inicioStyles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FCE3EE'
   },
+  tarjetaAdmin: {
+    width: '49%',
+    minHeight: 90,
+    justifyContent: 'center',
+    paddingLeft: 0,
+    borderWidth: 0,
+    marginBottom: 8
+  },
+  burbuja: {
+    maxWidth: 66,
+    minWidth: 22,
+    backgroundColor: '#E42BB8',
+    borderRadius: 50,
+    paddingHorizontal: 6,
+    height: 22,
+    justifyContent: 'center',
+    alignItems: 'center'
+  },
+  filaIconoBurbuja: {
+    flexDirection: 'row',
+    justifyContent: 'space-between'
+  }
 });

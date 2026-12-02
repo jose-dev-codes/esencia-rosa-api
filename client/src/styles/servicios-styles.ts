@@ -60,7 +60,7 @@ export const serviciosStyles = StyleSheet.create({
     padding: 10,
     borderRadius: 8,
     gap: 2,
-    marginBottom: 20,
+    marginBottom: 10,
     borderWidth: 1,
     borderColor: 'rgba(228, 43, 184, 0.08)'
   },
@@ -86,14 +86,15 @@ export const serviciosStyles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     alignSelf: 'stretch',
-    gap: 10,
-    marginBottom: 15
+    gap: 8,
+    marginBottom: 10
   },
   textoAdministrar: {
     fontSize: 15,
     fontFamily: 'Poppins_500Medium',
     color: '#8F1568',
-    lineHeight: 15
+    lineHeight: 15,
+    marginTop: 10
   },
   servicioInactivo: {
     backgroundColor: '#EDEDED',

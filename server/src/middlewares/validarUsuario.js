@@ -5,7 +5,33 @@ import {
 } from "../utils/validacionUtilidades.js";
 
 export const validarUsuario = (req, res, next) => {
-    const { nombres, apellidos, correo, numero_telefono, fecha_nacimiento } = req.body;
+    const {
+        nombres,
+        apellidos,
+        correo,
+        numero_telefono,
+        fecha_nacimiento,
+        rol
+    } = req.body;
+
+    if (rol) {
+        if (typeof rol !== "string") {
+            return res.status(400).json({
+                error: "El rol debe ser texto."
+            });
+        }
+
+        const roles = ['admin', 'cliente', 'especialista'];
+        const rolNormalizado = rol.trim().toLowerCase();
+
+        if (!roles.includes(rolNormalizado)) {
+            return res.status(400).json({
+                error: `Solo se permiten estos roles: ${roles.join(', ')}.`
+            });
+        }
+
+        req.body.rol = rolNormalizado;
+    }
 
     if (typeof nombres !== "string" || typeof apellidos !== "string") {
         return res.status(400).json({

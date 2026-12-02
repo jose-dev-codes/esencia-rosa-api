@@ -1,4 +1,5 @@
 import * as servicioModelo from "../models/servicioModelo.js"
+import { buscarUsuarioPorId } from "../models/usuarioModelo.js";
 
 // Valida que el servicio exista y esté activo.
 const validarServicio = async (idServicio, rolUsuario) => {
@@ -162,5 +163,33 @@ export const inhabilitarServicio = async (idServicio, rol) => {
     return {
         exito: true,
         servicio
+    };
+};
+
+// Obtiene los servicios que ofrece un especialista
+export const obtenerServiciosPorEspecialista = async (idEspecialista) => {
+    const usuario = await buscarUsuarioPorId(idEspecialista);
+
+    if (!usuario) {
+        return {
+            exito: false,
+            usuarioNoEncontrado: true
+        };
+    }
+
+    if (usuario.rol !== 'admin' && usuario.rol !== 'especialista') {
+        return {
+            exito: false,
+            error: "Solo disponible para especialistas."
+        }
+    }
+
+    const servicios = await servicioModelo.buscarServiciosPorEspecialista(
+        idEspecialista
+    );
+
+    return {
+        exito: true,
+        servicios
     };
 };

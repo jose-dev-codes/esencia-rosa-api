@@ -32,7 +32,8 @@ export const crearUsuario = async (datos) => {
         correo,
         contrasena,
         numero_telefono,
-        fecha_nacimiento
+        fecha_nacimiento,
+        rol = 'cliente'
     } = datos;
 
     const resultado = await pool.query(
@@ -43,9 +44,10 @@ export const crearUsuario = async (datos) => {
             correo,
             contrasena,
             numero_telefono,
-            fecha_nacimiento
+            fecha_nacimiento,
+            rol
         )
-        VALUES ($1, $2, $3, $4, $5, $6)
+        VALUES ($1, $2, $3, $4, $5, $6, $7)
         RETURNING
             id_usuario,
             nombres,
@@ -62,7 +64,8 @@ export const crearUsuario = async (datos) => {
             correo,
             contrasena,
             numero_telefono,
-            fecha_nacimiento
+            fecha_nacimiento,
+            rol
         ]
     );
 
@@ -127,7 +130,7 @@ export const buscarUsuarioPorId = async (id) => {
 };
 
 // Obtiene todos los usuarios registrados.
-export const listarUsuarios = async () => {
+export const listarUsuarios = async (rol, estado) => {
     const resultado = await pool.query(
         `
         SELECT
@@ -140,11 +143,38 @@ export const listarUsuarios = async () => {
             rol,
             estado
         FROM usuarios
-        ORDER BY id_usuario ASC;
-        `
+        WHERE (
+            $1::text IS NULL
+            OR rol = $1
+            OR ($1 = 'especialista' AND rol = 'admin')
+        )
+        AND ($2::text IS NULL OR estado = $2)
+        ORDER BY nombres;
+        `,
+        [rol || null, estado || null]
     );
 
     return resultado.rows;
+};
+
+export const contarUsuariosActivos = async () => {
+    const resultado = await pool.query(
+        `
+        SELECT
+            COUNT(*) FILTER (WHERE estado = 'activo') AS total_activos,
+            COUNT(*) FILTER (
+                WHERE estado = 'activo'
+                    AND rol IN ('especialista', 'admin')
+            ) AS especialistas_activos,
+            COUNT(*) FILTER (
+                WHERE estado = 'activo'
+                    AND rol = 'cliente'
+            ) AS clientes_activos
+        FROM usuarios;
+        `
+    );
+
+    return resultado.rows[0];
 };
 
 // Elimina un usuario de la base de datos mediante su identificador.
@@ -172,4 +202,48 @@ export const actualizarContrasena = async (id, contrasena) => {
     );
 
     return resultado.rowCount;
+};
+
+export const habilitarUsuario = async (idUsuario) => {
+    const resultado = await pool.query(
+        `
+        UPDATE usuarios
+        SET estado = 'activo'
+        WHERE id_usuario = $1
+        RETURNING
+            id_usuario,
+            nombres,
+            apellidos,
+            correo,
+            numero_telefono,
+            fecha_nacimiento,
+            rol,
+            estado;
+        `,
+        [idUsuario]
+    );
+
+    return resultado.rows[0] || null;
+};
+
+export const inhabilitarUsuario = async (idUsuario) => {
+    const resultado = await pool.query(
+        `
+        UPDATE usuarios
+        SET estado = 'inactivo'
+        WHERE id_usuario = $1
+        RETURNING
+            id_usuario,
+            nombres,
+            apellidos,
+            correo,
+            numero_telefono,
+            fecha_nacimiento,
+            rol,
+            estado;
+        `,
+        [idUsuario]
+    );
+
+    return resultado.rows[0] || null;
 };

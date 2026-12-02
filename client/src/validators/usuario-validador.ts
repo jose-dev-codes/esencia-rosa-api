@@ -7,7 +7,8 @@ export type ErroresRegistro = {
   correo?: string,
   contrasena?: string,
   numeroTelefono?: string,
-  fechaNacimiento?: string
+  fechaNacimiento?: string,
+  rol?: string
 };
 
 // Errores por campo de la actualización de usuario.
@@ -25,13 +26,17 @@ export type ErroresCambioContrasena = {
   confirmarContrasena?: string
 };
 
+export type ErroresRol = {
+  rol?: string
+}
+
 // Validación de los datos personales.
 export const validarDatosPersonales = (
   nombres: string,
   apellidos: string,
   correo: string,
   numeroTelefono: string,
-  fechaNacimiento: string
+  fechaNacimiento: string,
 ) => {
   const errores: ErroresActualizacion = {};
 
@@ -178,6 +183,21 @@ export const validarContrasena = (contrasena: string) => {
   return obtenerError(requisitosContrasena);
 };
 
+export const validarRol = (rol: string) => {
+  const requisitosRol: Requisito[] = [
+    {
+      condicion: rol.trim().length > 0,
+      mensaje: "El rol es obligatorio."
+    },
+    {
+      condicion: rol.trim().length >= 3 && rol.trim().length <= 20,
+      mensaje: "El rol debe tener entre 3 y 20 caracteres."
+    }
+  ];
+
+  return obtenerError(requisitosRol);
+};
+
 // Validación de los datos del registro de usuarios.
 export const validarRegistro = (
   nombres: string,
@@ -185,7 +205,8 @@ export const validarRegistro = (
   correo: string,
   contrasena: string,
   numeroTelefono: string,
-  fechaNacimiento: string
+  fechaNacimiento: string,
+  rol?: string
 ) => {
   const errores: ErroresRegistro = validarDatosPersonales(
     nombres,
@@ -194,6 +215,11 @@ export const validarRegistro = (
     numeroTelefono,
     fechaNacimiento
   );
+
+  if (rol !== undefined) {
+    const errorRol = validarRol(rol);
+    if (errorRol) errores.rol = errorRol;
+  }
 
   // Validación de contraseña
   const errorContrasena = validarContrasena(contrasena);

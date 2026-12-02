@@ -221,3 +221,29 @@ export const inhabilitarServicio = async (id: string) => {
     datos
   };
 };
+
+export const obtenerServiciosPorEspecialista = async (idEspecialista: string) => {
+  const token = await AsyncStorage.getItem('token');
+
+  if (!token) return null;
+
+  const respuesta = await fetch(
+    `${API_URL}/servicios/especialistas/${idEspecialista}/servicios`,
+    {
+      headers: {
+        'Authorization': token
+      }
+    }
+  );
+
+  const sesionValida = await verificarSesion(respuesta);
+
+  if (!sesionValida) return null;
+
+  const datos = await respuesta.json();
+
+  return {
+    respuesta,
+    datos
+  };
+};

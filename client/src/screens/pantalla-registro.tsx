@@ -4,20 +4,23 @@ import {
   KeyboardAvoidingView
 } from 'react-native';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import {
   actualizarCampo,
   limpiarCampos,
   limpiarError,
   limpiarErroresCampo,
-  formatearFechaLarga
+  formatearFechaLarga,
+  capitalizarPrimeraLetra
 } from '@/utils/formulario-utilidades';
 
 import { validarRegistro, ErroresRegistro } from '@/validators/usuario-validador';
+import { obtenerRol } from '@/services/sesion-servicio';
 
 import MaskedView from '@react-native-masked-view/masked-view';
 import Boton from '@/components/boton';
@@ -27,6 +30,8 @@ import Encabezado from '@/components/encabezado';
 import ModalExito from '@/components/modal-exito';
 import ModalFechaNacimiento from '@/components/modal-fecha-nacimiento';
 import SelectorDesplegable from '@/components/selector-desplegable';
+import ModalSelector from '@/components/modal-selector';
+
 import { registroStyles } from '@/styles/registro-styles';
 import { registrarUsuario } from '@/services/usuario-servicio';
 
@@ -39,6 +44,9 @@ const PantallaRegistro = () => {
   const [fechaNacimientoUsuario, setFechaNacimientoUsuario] = useState('');
   const [mostrarExito, setMostrarExito] = useState(false);
   const [mostrarCalendario, setMostrarCalendario] = useState(false);
+  const [rolUsuario, setRolUsuario] = useState('');
+  const [esAdmin, setEsAdmin] = useState(false);
+  const [mostrarSelectorRol, setMostrarSelectorRol] = useState(false);
   const [error, setError] = useState('');
   const [errores, setErrores] = useState<ErroresRegistro>({});
 
@@ -49,6 +57,7 @@ const PantallaRegistro = () => {
     setContrasenaUsuario('');
     setNumeroTelefonoUsuario('');
     setFechaNacimientoUsuario('');
+    setRolUsuario('');
     setError('');
     setErrores({});
   };
@@ -72,7 +81,8 @@ const PantallaRegistro = () => {
       datosLimpios.correoUsuario,
       datosLimpios.contrasenaUsuario,
       datosLimpios.numeroTelefonoUsuario,
-      datosLimpios.fechaNacimientoUsuario
+      datosLimpios.fechaNacimientoUsuario,
+      esAdmin ? rolUsuario : undefined
     );
 
     if (Object.keys(erroresValidacion).length > 0) {
@@ -87,15 +97,14 @@ const PantallaRegistro = () => {
         datosLimpios.correoUsuario,
         datosLimpios.contrasenaUsuario,
         datosLimpios.numeroTelefonoUsuario,
-        datosLimpios.fechaNacimientoUsuario
+        datosLimpios.fechaNacimientoUsuario,
+        esAdmin ? rolUsuario : undefined
       );
 
       if (!resultado.respuesta.ok) {
         setError(resultado.datos.error);
         return;
       }
-
-      limpiarFormulario();
 
       setMostrarExito(true);
 
@@ -105,6 +114,16 @@ const PantallaRegistro = () => {
     }
   };
 
+  useEffect(() => {
+    const revisarSiEsAdmin = async () => {
+      const rol = await obtenerRol();
+
+      if (rol === 'admin') setEsAdmin(true);
+    };
+
+    revisarSiEsAdmin();
+  }, []);
+
   return (
     <SafeAreaView style={registroStyles.areaSegura}>
       <KeyboardAvoidingView
@@ -112,7 +131,7 @@ const PantallaRegistro = () => {
         behavior="padding"
       >
         <View style={registroStyles.encabezado}>
-          <Encabezado titulo='Registro' />
+          <Encabezado titulo={esAdmin ? 'Registro (admin)' : 'Registro'} />
         </View>
 
         <MaskedView
@@ -138,7 +157,10 @@ const PantallaRegistro = () => {
 
             <CampoFormulario
               label='Nombres'
-              placeholder='Escribe tus nombres'
+              placeholder={esAdmin
+                ? 'Nombres del usuario'
+                : 'Escribe tus nombres'
+              }
               value={nombresUsuario}
               icono='account-outline'
               autoCapitalize='words'
@@ -152,7 +174,10 @@ const PantallaRegistro = () => {
 
             <CampoFormulario
               label='Apellidos'
-              placeholder='Escribe tus apellidos'
+              placeholder={esAdmin
+                ? 'Apellidos del usuario'
+                : 'Escribe tus apellidos'
+              }
               value={apellidosUsuario}
               icono='account-multiple-outline'
               autoCapitalize='words'
@@ -181,7 +206,10 @@ const PantallaRegistro = () => {
 
             <CampoFormulario
               label='Contraseña'
-              placeholder='Escribe tu contraseña'
+              placeholder={esAdmin
+                ? 'Contraseña del usuario'
+                : 'Escribe tu contraseña'
+              }
               value={contrasenaUsuario}
               icono='lock-outline'
               secureTextEntry
@@ -221,6 +249,24 @@ const PantallaRegistro = () => {
               }}
             />
 
+            {esAdmin && (
+              <SelectorDesplegable
+                etiqueta='Rol'
+                icono='account-cog-outline'
+                valor={rolUsuario === ''
+                  ? 'Selecciona un rol'
+                  : rolUsuario === 'especialista'
+                    ? 'Especialista'
+                    : 'Cliente'
+                }
+                error={errores.rol}
+                alPresionar={() => {
+                  setMostrarSelectorRol(true);
+                  limpiarErroresCampo(setError, setErrores, 'rol');
+                }}
+              />
+            )}
+
             {error && <MensajeError mensaje={error} />}
 
             <View style={registroStyles.contenedorBotones}>
@@ -240,10 +286,34 @@ const PantallaRegistro = () => {
           alSeleccionar={(fecha) => setFechaNacimientoUsuario(fecha)}
         />
 
+        <ModalSelector
+          visible={mostrarSelectorRol}
+          titulo='Selecciona un rol'
+          listaDatos={['cliente', 'especialista']}
+          alCerrar={() => setMostrarSelectorRol(false)}
+          alSeleccionar={setRolUsuario}
+          icono={
+            <MaterialCommunityIcons
+              name='account-outline'
+              size={20}
+              color='#D922AC'
+            />
+          }
+        />
+
         <ModalExito
           visible={mostrarExito}
-          mensaje='Usuario registrado correctamente.'
-          onClose={() => router.replace('/iniciar-sesion')}
+          mensaje={esAdmin
+            ? `${capitalizarPrimeraLetra(rolUsuario)} registrado correctamente.`
+            : 'Usuario registrado correctamente.'}
+          onClose={() => {
+            limpiarFormulario();
+            if (esAdmin) {
+              router.back();
+            } else {
+              router.replace('/iniciar-sesion');
+            }
+          }}
         />
 
       </KeyboardAvoidingView>

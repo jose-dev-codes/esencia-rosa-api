@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { obtenerRol } from '@/services/sesion-servicio';
 
 import Boton from '@/components/boton';
 import { entradaStyles } from '@/styles/entrada-styles';
@@ -18,7 +19,14 @@ const PantallaEntrada = () => {
 
       if (token) {
         setSesionActiva(true);
-        router.replace('/inicio');
+
+        const rol = await obtenerRol();
+
+        if (rol === 'admin') {
+          router.replace('/panel-admin');
+        } else {
+          router.replace('/inicio');
+        }
       }
 
       setVerificandoSesion(false);
@@ -56,12 +64,6 @@ const PantallaEntrada = () => {
                 texto='Registrarse'
                 onPress={() => router.push('/registro')}
                 variante='secundario'
-              />
-
-              <Boton
-                texto='Ver usuarios (prueba)'
-                onPress={() => router.push('/usuarios')}
-                variante="secundario"
               />
             </View>
           )}

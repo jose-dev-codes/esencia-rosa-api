@@ -63,7 +63,9 @@ export const formatearHora = (hora: string) => {
 };
 
 export const formatearFecha = (fecha: string) => {
-  return fecha.split('T')[0];
+  const soloFecha = fecha.split('T')[0];
+  const [anio, mes, dia] = soloFecha.split('-');
+  return `${dia}-${mes}-${anio}`;
 };
 
 export const formatearPrecio = (precio: string | number) => {
@@ -81,13 +83,35 @@ export const formatearHora12 = (hora: string) => {
   return `${horas12}:${minutos} ${periodo}`;
 };
 
-export const formatearFechaLarga = (fecha: string, incluirAnio: boolean = false) => {
+export const capitalizarPrimeraLetra = (texto: string) => {
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+};
+
+export const formatearFechaLarga = (
+  fecha: string,
+  incluirAnio: boolean = false,
+  incluirDiaSemana: boolean = false
+) => {
   const fechaBase = new Date(fecha.includes('T') ? fecha : `${fecha}T00:00:00`);
 
-  return fechaBase.toLocaleDateString('es-CO', {
+  const fechaFormateada = fechaBase.toLocaleDateString('es-CO', {
     timeZone: 'America/Bogota',
+    ...(incluirDiaSemana ? { weekday: 'long' as const } : {}),
     day: 'numeric',
     month: 'long',
     ...(incluirAnio ? { year: 'numeric' as const } : {}),
   });
+
+  return capitalizarPrimeraLetra(fechaFormateada);
+};
+
+// Devuelve la fecha de hoy en formato AAAA-MM-DD, con hora local de Bogotá.
+export const obtenerFechaHoyISO = () => {
+  const hoy = new Date();
+
+  const anio = hoy.getFullYear();
+  const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+  const dia = String(hoy.getDate()).padStart(2, '0');
+
+  return `${anio}-${mes}-${dia}`;
 };

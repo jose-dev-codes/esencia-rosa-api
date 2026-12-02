@@ -3,7 +3,10 @@ import * as usuarioControlador from "../controllers/usuarioControlador.js";
 // Importa el enrutador de Express.
 import { Router } from "express";
 
-import { verificarAutenticacion } from "../middlewares/authMiddleware.js";
+import {
+    verificarAutenticacion,
+    verificarAutenticacionOpcional
+} from "../middlewares/authMiddleware.js";
 import { verificarPropietario } from "../middlewares/verificarPropietario.js";
 import { verificarAdministrador } from "../middlewares/verificarAdministrador.js";
 import { validarUsuario, validarContrasena } from "../middlewares/validarUsuario.js";
@@ -14,6 +17,7 @@ const router = Router();
 // Registra un nuevo usuario.
 router.post(
     "/",
+    verificarAutenticacionOpcional,
     validarUsuario,
     validarContrasena,
     usuarioControlador.registrarUsuario
@@ -32,6 +36,14 @@ router.get(
     "/perfil",
     verificarAutenticacion,
     usuarioControlador.obtenerPerfil
+);
+
+// Obtiene el conteo de usuarios activos
+router.get(
+    "/conteo-activos",
+    verificarAutenticacion,
+    verificarAdministrador,
+    usuarioControlador.contarUsuariosActivos
 );
 
 // Consulta un usuario mediante su identificador.
@@ -66,6 +78,22 @@ router.patch(
     verificarPropietario,
     validarContrasena,
     usuarioControlador.actualizarContrasena
+);
+
+// Habilita un usuario, lo vuelve a dejar en 'activo'.
+router.patch(
+    "/:id/habilitar",
+    verificarAutenticacion,
+    verificarAdministrador,
+    usuarioControlador.habilitarUsuario
+);
+
+// Inhabilita un usuario, lo deja en 'inactivo'.
+router.patch(
+    "/:id/inhabilitar",
+    verificarAutenticacion,
+    verificarAdministrador,
+    usuarioControlador.inhabilitarUsuario
 );
 
 // Exporta las rutas de usuarios.

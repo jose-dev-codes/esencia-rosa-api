@@ -133,6 +133,26 @@ export const buscarEspecialistaPorServicio = async (id_servicio) => {
     return resultado.rows;
 };
 
+// Busca los servicios que ofrece un especialista.
+export const buscarServiciosPorEspecialista = async (idEspecialista) => {
+    const resultado = await pool.query(
+        `
+        SELECT
+            s.id_servicio,
+            s.nombre
+        FROM servicios s
+        JOIN especialista_servicios es
+            ON es.id_servicio = s.id_servicio
+        WHERE es.id_usuario = $1
+            AND s.estado = 'activo'
+        ORDER BY s.nombre ASC;
+        `,
+        [idEspecialista]
+    );
+
+    return resultado.rows;
+};
+
 // Actualiza un servicio según su identificador.
 export const actualizarServicio = async (idServicio, datos) => {
     const { nombre, descripcion, costo, duracion_minutos} = datos;

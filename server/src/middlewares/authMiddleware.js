@@ -55,3 +55,30 @@ export const verificarAutenticacion = async (req, res, next) => {
         });
     }
 };
+
+export const verificarAutenticacionOpcional = async (req, res, next) => {
+    const encabezadoAutorizacion = req.headers["authorization"];
+    if (!encabezadoAutorizacion || !encabezadoAutorizacion.startsWith("Bearer ")) {
+        return next();
+    }
+
+    const token = encabezadoAutorizacion.split(" ")[1];
+
+    if (!token) return next();
+
+    try {
+        const datosToken = jwt.verify(token, process.env.JWT_SECRET);
+
+        if (!datosToken.jti) return next();
+
+        const revocado = await authServicio.verificarTokenRevocado(datosToken.jti);
+
+        if (revocado) return next();
+
+        req.usuario = datosToken;
+        next();
+    } catch (error) {
+        req.usuario = undefined;
+        next();
+    }
+};

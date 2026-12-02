@@ -28,7 +28,7 @@ import ModalExito from '@/components/modal-exito';
 import ModalServicios from '@/components/modal-servicios';
 import ModalEspecialistas from '@/components/modal-especialistas';
 import ModalFecha from '@/components/modal-fecha';
-import ModalHora from '@/components/modal-hora';
+import ModalSelector from '@/components/modal-selector';
 import MensajeError from '@/components/mensaje-error';
 
 const PantallaCrearCita = () => {
@@ -267,10 +267,12 @@ const PantallaCrearCita = () => {
           }}
         />
 
-        <ModalHora
+        <ModalSelector
           visible={modalHoraVisible}
+          titulo='Selecciona una hora'
           alCerrar={() => setModalHoraVisible(false)}
-          horasDisponibles={horasDisponibles}
+          listaDatos={horasDisponibles}
+          formatear={formatearHora12}
           alSeleccionar={(hora) => {
             setHoraCita(hora);
             setErrores((prev) => ({

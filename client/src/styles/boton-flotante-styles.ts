@@ -5,7 +5,6 @@ export const botonFlotanteStyles = StyleSheet.create({
     position: 'absolute',
     right: 20,
     flexDirection: 'row',
-    gap: 10,
     height: 56,
     width: 145.5,
     paddingLeft: 12,

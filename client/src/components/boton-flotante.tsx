@@ -1,6 +1,5 @@
 import { TouchableOpacity, Text } from 'react-native';
 import { botonFlotanteStyles } from '@/styles/boton-flotante-styles';
-import { router } from 'expo-router';
 import type { ComponentType } from 'react';
 
 type BotonFlotanteProps = {
@@ -13,30 +12,31 @@ type BotonFlotanteProps = {
   }>
   iconSize?: number,
   strokeWidth?: number,
-  bottom?: number
+  bottom?: number,
+  gap?: number
 };
 
 const BotonFlotante = ({
   texto,
   onPress,
   icono: Icono,
-  iconSize,
-  strokeWidth,
-  bottom
+  bottom,
+  iconSize = 28,
+  strokeWidth = 2,
+  gap = 10
 }: BotonFlotanteProps) => {
   return (
     <TouchableOpacity
       style={[
         botonFlotanteStyles.botonFlotante,
-        { bottom }
+        { bottom, gap }
       ]}
       onPress={onPress}
-      onLayout={(e)=>console.log(`Ancho c: ${e.nativeEvent.layout.width}`)}
     >
       <Icono
-        size={iconSize ?? 28}
+        size={iconSize}
         color='#FFFFFF'
-        strokeWidth={strokeWidth ?? 2}
+        strokeWidth={strokeWidth}
       />
       <Text style={botonFlotanteStyles.textoBotonFlotante}>{texto}</Text>
     </TouchableOpacity>

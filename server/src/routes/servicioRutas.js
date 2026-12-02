@@ -16,6 +16,12 @@ router.get(
     servicioControlador.obtenerEspecialistasPorServicio
 );
 
+router.get(
+    "/especialistas/:id/servicios",
+    verificarAutenticacion,
+    servicioControlador.obtenerServiciosPorEspecialista
+);
+
 // Crear servicio, solo admin + validar datos.
 router.post(
     "/",

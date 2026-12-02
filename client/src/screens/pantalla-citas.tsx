@@ -43,7 +43,7 @@ import ModalMensaje from '@/components/modal-mensaje';
 
 import { citasStyles } from '@/styles/citas-styles';
 
-type Cita = {
+export type Cita = {
   id_cita: number;
   id_servicio: number;
   id_usuario: number;

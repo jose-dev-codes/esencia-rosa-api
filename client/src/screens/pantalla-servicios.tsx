@@ -28,6 +28,7 @@ import EstadoVacio from '@/components/estado-vacio';
 import ModalModificar from '@/components/modal-modificar';
 import ModalMensaje from '@/components/modal-mensaje';
 import ModalExito from '@/components/modal-exito';
+import ModalAdmin from '@/components/modal-admin';
 
 import {
   eliminarServicio,
@@ -37,12 +38,11 @@ import {
 } from '@/services/servicio-servicio';
 import { formatearPrecio } from '@/utils/formulario-utilidades';
 
-import { modalBaseStyles } from '@/styles/modal-base-styles';
 import { citasStyles } from '@/styles/citas-styles';
 import { serviciosStyles } from '@/styles/servicios-styles';
 import { obtenerRol } from '@/services/sesion-servicio';
 
-type Servicio = {
+export type Servicio = {
   id_servicio: number;
   nombre: string;
   descripcion: string;
@@ -172,7 +172,13 @@ const PantallaServicios = () => {
           <View  style={{marginTop: 20, marginHorizontal: 20}}>
             <BarraBusqueda
               value={busqueda}
-              placeholder='Buscar servicios...'
+              placeholder={`Buscar servicios ${
+                pestania === 'activos'
+                  ? 'activos'
+                  : pestania === 'inactivos'
+                    ? 'inactivos'
+                    : ''
+              }...`}
               icono='magnify'
               onChangeText={setBusqueda}
             />
@@ -397,285 +403,129 @@ const PantallaServicios = () => {
             />
           )}
 
-          <Modal
-            visible={servicioSeleccionado !== null && modalInfoVisible}
-            transparent
-            animationType='fade'
-            onRequestClose={() => setServicioSeleccionado(null)}
+          <View
+            style={citasStyles.navegacion}
+            onLayout={(evento) =>
+              setAltoBarra(evento.nativeEvent.layout.height)
+            }
           >
-            <View style={modalBaseStyles.fondoModal}>
-              <View style={modalBaseStyles.modalContenido}>
+            <BarraNavegacion />
+          </View>
 
-                <Text style={[modalBaseStyles.tituloModal,
-                  servicioSeleccionado?.estado === 'inactivo'
-                    ? serviciosStyles.textoInactivo
-                    : null
-                  ]}
-                >
-                  Detalles del servicio
-                </Text>
+          {altoBarra > 0 && rol === 'admin' && (
+            <BotonFlotante
+              texto='Servicio'
+              onPress={() => router.push('/crear-servicio')}
+              icono={IconPlus}
+              iconSize={32}
+              strokeWidth={2.2}
+              bottom={altoBarra + insets.bottom + 40}
+            />
+          )}
 
-                <View style={serviciosStyles.nombreConIcono}>
-                  <View
-                    style={[
-                      serviciosStyles.iconoServicio,
-                      servicioSeleccionado?.estado === 'inactivo'
-                        ? { backgroundColor: '#A8A8A8' }
-                        : null
-                    ]}
-                  >
-                    {(() => {
-                      const Icono = obtenerIconoPorServicio(
-                        servicioSeleccionado?.nombre ?? ''
-                      );
+          <ModalAdmin
+            visible={servicioSeleccionado !== null && modalInfoVisible}
+            elementoSeleccionado={servicioSeleccionado}
+            tituloModal='Detalles del servicio'
+            nombre={servicioSeleccionado?.nombre ?? ''}
+            iconoPresentacion={(
+              () => {
+                const Icono = obtenerIconoPorServicio(
+                  servicioSeleccionado?.nombre ?? ''
+                );
 
-                      return (
-                        <Icono
-                          size={40}
-                          color='#FFFFFF'
-                          strokeWidth={2}
-                        />
-                      );
-                    })()}
-                  </View>
-
-                  <View style={serviciosStyles.contenedorTexto}>
-                    <Text
-                      style={[
-                        serviciosStyles.subtituloModal,
-                        servicioSeleccionado?.estado === 'inactivo'
-                          ? serviciosStyles.textoInactivo
-                          : null
-                      ]}>
-                      {servicioSeleccionado?.nombre}
-                    </Text>
-                  </View>
-                </View>
-
-
-                <View style={[
-                    serviciosStyles.contenedorDescripcionModal,
-                    servicioSeleccionado?.estado === 'inactivo'
-                      ? serviciosStyles.servicioInactivo
-                      : null
-                  ]}
-                >
-                  <Text style={[
-                    serviciosStyles.etiquetaServicio,
-                    servicioSeleccionado?.estado === 'inactivo'
-                      ? serviciosStyles.textoInactivo
-                      : null
-                    ]}
-                  >
-                    Descripción:
-                  </Text>
-                  <Text
-                    style={[
-                      serviciosStyles.descripcionModal,
-                      servicioSeleccionado?.estado === 'inactivo'
-                        ? serviciosStyles.textoInactivo
-                        : null
-                    ]}
-                  >
-                    {servicioSeleccionado?.descripcion}
-                  </Text>
-                </View>
-
-                <View
-                  style={[
-                    serviciosStyles.contenidoModal,
-                    servicioSeleccionado?.estado === 'inactivo'
-                      ? serviciosStyles.servicioInactivo
-                      : null
-                  ]}
-                >
-                  <View style={serviciosStyles.seccionModal}>
-                    <Text
-                      style={[
-                        serviciosStyles.etiquetaServicio,
-                        servicioSeleccionado?.estado === 'inactivo'
-                          ? serviciosStyles.textoInactivo
-                          : null
-                      ]}
-                    >
-                      Precio:
-                    </Text>
-
-                    <View style={serviciosStyles.filaDatos}>
-                      <Text
-                        style={[
-                          serviciosStyles.datoServicio,
-                          servicioSeleccionado?.estado === 'inactivo'
-                            ? serviciosStyles.textoInactivo
-                            : null
-                        ]}
-                      >
-                        {formatearPrecio(servicioSeleccionado?.costo ?? 0)}
-                      </Text>
-
-                      <IconCoins
-                        size={23}
-                        color={servicioSeleccionado?.estado === 'inactivo'
-                          ? '#A8A8A8'
-                          : '#E42BB8'
-                        }
-                        strokeWidth={1.5}
-                      />
-                    </View>
-                  </View>
-
-                  <View style={serviciosStyles.seccionModal}>
-                    <Text
-                      style={[
-                        serviciosStyles.etiquetaServicio,
-                        servicioSeleccionado?.estado === 'inactivo'
-                          ? serviciosStyles.textoInactivo
-                          : null
-                      ]}
-                    >
-                      Duración:
-                    </Text>
-
-                    <View style={serviciosStyles.filaDatos}>
-                      <Text
-                        style={[
-                          serviciosStyles.datoServicio,
-                          servicioSeleccionado?.estado === 'inactivo'
-                            ? serviciosStyles.textoInactivo
-                            : null
-                        ]}
-                      >
-                        {servicioSeleccionado?.duracion_minutos} min.
-                      </Text>
-
-                      <IconClockHour8
-                        size={23}
-                        color={servicioSeleccionado?.estado === 'inactivo'
-                          ? '#A8A8A8'
-                          : '#E42BB8'
-                        }
-                        strokeWidth={1.5}
-                      />
-                    </View>
-                  </View>
-                </View>
-
-                {rol !== 'admin' && (
-                  <View style={citasStyles.botonesModal}>
-                    <Boton
-                      texto='Cerrar'
-                      borderRadius={12}
-                      sinSombra
-                      flex={1}
-                      variante='secundario'
-                      onPress={() => {
-                        setServicioSeleccionado(null);
-                        setModalInfoVisible(false);
-                      }}
-                    />
-
-                    <Boton
-                      texto='Agendar'
-                      borderRadius={12}
-                      sinSombra
-                      flex={1}
-                      onPress={() => {
-                        const id = servicioSeleccionado?.id_servicio.toString();
-
-                        setServicioSeleccionado(null);
-                        setModalInfoVisible(false);
-
-                        router.push({
-                          pathname: '/crear-cita',
-                          params: {
-                            id_servicio: id
-                          }
-                        });
-                      }}
-                    />
-                  </View>
-                )}
-
-                {rol === 'admin' && (
-                  <View style={serviciosStyles.botonesModal}>
-                    <Text style={serviciosStyles.textoAdministrar}>
-                      Administrar
-                    </Text>
-
-                    <View style={citasStyles.botonesModal}>
-                      <BotonTarjeta
-                        texto='Editar'
-                          onPress={() => {
-                            const id = servicioSeleccionado?.id_servicio.toString();
-
-                            setServicioSeleccionado(null);
-                            setModalInfoVisible(false);
-
-                            router.push({
-                              pathname: '/actualizar-servicio',
-                              params: {
-                                id_servicio: id,
-                                nombre: servicioSeleccionado?.nombre,
-                                descripcion: servicioSeleccionado?.descripcion,
-                                costo: servicioSeleccionado?.costo.toString(),
-                                duracion_minutos:
-                                  servicioSeleccionado?.duracion_minutos.toString(),
-                                estado: servicioSeleccionado?.estado
-                              }
-                            });
-                          }}
-                          flex={1}
-                      />
-
-                      <BotonTarjeta
-                        texto={servicioSeleccionado?.estado === 'activo'
-                          ? 'Inhabilitar'
-                          : 'Habilitar'
-                        }
-                        onPress={() => {
-                          if (servicioSeleccionado !== null) {
-                            setModalInfoVisible(false);
-
-                            servicioSeleccionado.estado === 'activo'
-                              ? setAccionModificar('inhabilitar')
-                              : setAccionModificar('habilitar')
-
-                            mostrarConfirmacion(servicioSeleccionado);
-                          }
-                        }}
-                        flex={1}
-                      />
-                    </View>
-
-                    <BotonTarjeta
-                      texto='Eliminar'
-                      variante='peligro'
-                      onPress={() => {
-                        if (servicioSeleccionado !== null) {
-                          setModalInfoVisible(false);
-                          setAccionModificar('eliminar');
-                          setModalConfirmacionVisible(true);
-                        }
-                      }}
-                    />
-                  </View>
-                )}
-
-                {rol === 'admin' && (
-                  <Boton
-                    texto='Cerrar'
-                    borderRadius={12}
-                    sinSombra
-                    variante='secundario'
-                    onPress={() => {
-                      setServicioSeleccionado(null);
-                      setModalInfoVisible(false);
-                    }}
+                return (
+                  <Icono
+                    size={35}
+                    color='#FFFFFF'
+                    strokeWidth={1.5}
                   />
-                )}
-              </View>
-            </View>
-          </Modal>
+                );
+              })()}
+            etiquetaDatoLargo='Descripción:'
+            contenidoDatoLargo={servicioSeleccionado?.descripcion ?? ''}
+            etiquetaPrimerDatoCorto='Precio:'
+            primerDatoCorto={formatearPrecio(servicioSeleccionado?.costo ?? 0)}
+            iconoPrimerDatoCorto={
+              <IconCoins
+                size={23}
+                color={servicioSeleccionado?.estado === 'inactivo'
+                  ? '#A8A8A8'
+                  : '#E42BB8'
+                }
+                strokeWidth={1.5}
+              />
+            }
+            etiquetaSegundoDatoCorto='Duración:'
+            segundoDatoCorto={`${servicioSeleccionado?.duracion_minutos} min.`}
+            iconoSegundoDatoCorto={
+              <IconClockHour8
+                size={23}
+                color={servicioSeleccionado?.estado === 'inactivo'
+                  ? '#A8A8A8'
+                  : '#E42BB8'
+                }
+                strokeWidth={1.5}
+              />
+            }
+            condicionBotonesModal={rol !== 'admin'}
+            esAdmin={rol === 'admin'}
+            alCerrar={() => setServicioSeleccionado(null)}
+            alPresionarCerrar={() => {
+              setServicioSeleccionado(null);
+              setModalInfoVisible(false);
+            }}
+            alPresionarAgendar={() => {
+              const id = servicioSeleccionado?.id_servicio.toString();
+
+              setServicioSeleccionado(null);
+              setModalInfoVisible(false);
+
+              router.push({
+                pathname: '/crear-cita',
+                params: {
+                  id_servicio: id
+                }
+              });
+            }}
+            alPresionarEditar={() => {
+              const id = servicioSeleccionado?.id_servicio.toString();
+
+              setServicioSeleccionado(null);
+              setModalInfoVisible(false);
+
+              router.push({
+                pathname: '/actualizar-servicio',
+                params: {
+                  id_servicio: id,
+                  nombre: servicioSeleccionado?.nombre,
+                  descripcion: servicioSeleccionado?.descripcion,
+                  costo: servicioSeleccionado?.costo.toString(),
+                  duracion_minutos:
+                    servicioSeleccionado?.duracion_minutos.toString(),
+                  estado: servicioSeleccionado?.estado
+                }
+              });
+            }}
+            alPresionarHabilitar={() => {
+              if (servicioSeleccionado !== null) {
+                setModalInfoVisible(false);
+
+                servicioSeleccionado.estado === 'activo'
+                  ? setAccionModificar('inhabilitar')
+                  : setAccionModificar('habilitar')
+
+                mostrarConfirmacion(servicioSeleccionado);
+              }
+            }}
+            alPresionarEliminar={() => {
+              if (servicioSeleccionado !== null) {
+                setModalInfoVisible(false);
+                setAccionModificar('eliminar');
+                setModalConfirmacionVisible(true);
+              }
+            }}
+          />
 
           {rol === 'admin' && (
             <ModalModificar
@@ -700,52 +550,33 @@ const PantallaServicios = () => {
               }}
             />
           )}
-          <View
-            style={citasStyles.navegacion}
-            onLayout={(evento) =>
-              setAltoBarra(evento.nativeEvent.layout.height)
+
+          <ModalMensaje
+            visible={modalMensajeVisible}
+            titulo={`No se pudo ${accionModificar}.`}
+            mensaje={mensajeError}
+            alCerrar={() => {
+              setModalMensajeVisible(false);
+              setMensajeError('');
+              setModalInfoVisible(true);
+            }}
+          />
+
+          <ModalExito
+            visible={modalVisible}
+            mensaje={accionModificar === 'habilitar'
+              ? 'Servicio habilitado correctamente.'
+              : accionModificar === 'eliminar'
+                ? 'Servicio eliminado correctamente.'
+                : 'Servicio inhabilitado correctamente.'
             }
-          >
-            <BarraNavegacion />
-          </View>
-
-          {altoBarra > 0 && rol === 'admin' && (
-            <BotonFlotante
-              texto='Servicio'
-              onPress={() => router.push('/crear-servicio')}
-              icono={IconPlus}
-              iconSize={32}
-              strokeWidth={2.2}
-              bottom={altoBarra + insets.bottom + 40}
-            />
-            )}
-
-            <ModalExito
-              visible={modalVisible}
-              mensaje={accionModificar === 'habilitar'
-                ? 'Servicio habilitado correctamente.'
-                : accionModificar === 'eliminar'
-                  ? 'Servicio eliminado correctamente.'
-                  : 'Servicio inhabilitado correctamente.'
-              }
-              onClose={() => {
-                setModalVisible(false);
-                setAccionModificar('');
-                setServicioSeleccionado(null);
-                cargarServicios();
-              }}
-            />
-
-            <ModalMensaje
-              visible={modalMensajeVisible}
-              titulo='No se pudo eliminar.'
-              mensaje={mensajeError}
-              alCerrar={() => {
-                setModalMensajeVisible(false);
-                setMensajeError('');
-                setModalInfoVisible(true);
-              }}
-            />
+            onClose={() => {
+              setModalVisible(false);
+              setAccionModificar('');
+              setServicioSeleccionado(null);
+              cargarServicios();
+            }}
+          />
         </>
       )}
     </SafeAreaView>

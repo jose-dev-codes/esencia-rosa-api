@@ -10,40 +10,61 @@ export const usuariosStyles = StyleSheet.create({
   },
   contenedor: {
     alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 30,
+    paddingHorizontal: 5,
+    paddingBottom: 100,
   },
   tarjeta: {
     width: '100%',
     paddingVertical: 15,
     paddingHorizontal: 16,
     marginBottom: 15,
-    borderColor: 'rgba(217, 34, 172, 0.25)',
-    borderWidth: 1,
     borderRadius: 12,
     backgroundColor: 'rgba(255, 255, 255, 0.95)',
     gap: 7,
+    boxShadow: '0px 0px 4px 1px rgba(0, 0, 0, 0.04)',
+  },
+  encabezadoTarjeta: {
+    flexDirection: 'row',
+    gap: 10,
+    alignItems: 'center'
   },
   nombre: {
+    flex: 1,
+    flexWrap: 'wrap',
     fontSize: 17,
     fontFamily: 'Poppins_600SemiBold',
-    color: '#E42BB8',
+    color: '#E42BB8'
   },
   separador: {
     height: 1,
     backgroundColor: 'rgba(217, 34, 172, 0.30)',
-    marginVertical: 5,
+    marginBottom: 8,
   },
   dato: {
     fontSize: 14,
     fontFamily: 'Poppins_400Regular',
     color: '#9F167C',
+    lineHeight: 19
+  },
+  etiqueta: {
+    fontSize: 14,
+    fontFamily: 'Poppins_600SemiBold',
+    color: '#E42BB8',
+    lineHeight: 19
   },
   filaDatos: {
+    flex: 1,
+    gap: 2,
+    justifyContent: 'center'
+  },
+  contenedorTarjeta: {
+    flex: 1,
+    flexDirection: 'row'
+  },
+  contenedorTextoTarjeta: {
+    alignItems: 'center',
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
+    gap: 5
   },
   listaVacia: {
     flex: 1,

@@ -61,7 +61,14 @@ const PantallaIniciarSesion = () => {
       }
 
       await AsyncStorage.setItem('token', datos.token);
-      router.replace('/inicio');
+
+      const rol = datos.usuario?.rol;
+
+      if (rol === 'admin') {
+        router.replace('/panel-admin');
+      } else {
+        router.replace('/inicio');
+      }
 
     } catch (error) {
       console.error('Error al conectar con el servidor.', error);

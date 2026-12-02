@@ -142,3 +142,32 @@ export const habilitarServicio = async (req, res) => {
         });
     }
 };
+
+
+export const obtenerServiciosPorEspecialista = async (req, res) => {
+    try {
+        const id = Number(req.params.id);
+
+        const resultado = await servicioServicio.obtenerServiciosPorEspecialista(id);
+
+        if (resultado.usuarioNoEncontrado) {
+            return res.status(400).json({
+                error: "Usuario no encontrado."
+            });
+        }
+
+        if (!resultado.exito) {
+            return res.status(400).json({
+                error: resultado.error
+            });
+        }
+
+        res.json(resultado.servicios);
+
+    } catch (error) {
+        console.error("Error al obtener servicios", error);
+        res.status(500).json({
+            error: "Error al obtener servicios"
+        });
+    }
+};
