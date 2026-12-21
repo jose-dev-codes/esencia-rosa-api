@@ -13,6 +13,14 @@ export const encabezadoStyles = StyleSheet.create({
     borderBottomLeftRadius: 25,
     borderBottomRightRadius: 25
   },
+  botonAtras: {
+    position: 'absolute',
+    left: 16,
+    height: 40,
+    width: 40,
+    justifyContent: 'center',
+    alignItems: 'center'
+  },
   tituloEncabezado: {
     color: '#FFFFFF',
     fontSize: 21,

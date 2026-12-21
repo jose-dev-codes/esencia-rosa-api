@@ -16,6 +16,12 @@ import citaRutas from "./routes/citaRutas.js";
 // Importa las rutas de servicios.
 import servicioRutas from "./routes/servicioRutas.js";
 
+// Importa las rutas de horarios.
+import horarioRutas from "./routes/horarioRutas.js";
+
+// Importa las rutas de info local.
+import infoLocalRutas from "./routes/infoLocalRutas.js";
+
 // Crea la aplicación de Express.
 const app = express();
 
@@ -36,6 +42,12 @@ app.use("/api/citas", citaRutas);
 
 // Registra las rutas del módulo de servicios.
 app.use("/api/servicios", servicioRutas);
+
+// Registra las rutas del módulo de horarios.
+app.use("/api/horarios", horarioRutas);
+
+// Registra las rutas del módulo de info local.
+app.use("/api/info-local", infoLocalRutas);
 
 // Define una ruta básica para comprobar que la API funciona.
 app.get("/", (req, res) => {

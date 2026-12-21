@@ -10,7 +10,6 @@ export const crearCitaStyles = StyleSheet.create({
     borderRadius: 8,
     paddingVertical: 8,
     paddingHorizontal: 10,
-    marginBottom: 15,
     gap: 8,
     alignItems: 'center'
   },

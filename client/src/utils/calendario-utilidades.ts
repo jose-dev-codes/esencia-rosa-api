@@ -22,3 +22,30 @@ export const construirFechaDia = (
 export const esDiaDisponible = (dia: number, diasDisponibles: number[]) => {
   return diasDisponibles.includes(dia);
 };
+
+export const obtenerDiasSemana = () => {
+  const diasSemana = [
+    { dia_semana: 1, nombre: "Lunes" },
+    { dia_semana: 2, nombre: "Martes" },
+    { dia_semana: 3, nombre: "Miércoles" },
+    { dia_semana: 4, nombre: "Jueves" },
+    { dia_semana: 5, nombre: "Viernes" }
+  ];
+
+  const diasFinde = [
+    { dia_semana: 6, nombre: "Sábado" },
+    { dia_semana: 7, nombre: "Domingo" },
+  ];
+
+  return {
+    diasSemana,
+    diasFinde
+  };
+};
+
+export const obtenerUnDia = (dia: number) => {
+  const { diasSemana, diasFinde } = obtenerDiasSemana();
+  const todosLosDias = [...diasSemana, ...diasFinde];
+
+  return todosLosDias.find((d) => (d.dia_semana === dia))
+};

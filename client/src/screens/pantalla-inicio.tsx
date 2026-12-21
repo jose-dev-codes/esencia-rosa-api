@@ -6,16 +6,21 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { obtenerPerfil } from '@/services/usuario-servicio';
 import { obtenerProximaCita } from '@/services/cita-servicio';
-import { formatearFechaLarga, formatearHora12 } from '@/utils/formulario-utilidades';
+import {
+  formatearFechaLarga,
+  formatearHora12,
+  extraerPrimerNombre
+} from '@/utils/formulario-utilidades';
 import Encabezado from '@/components/encabezado';
 import BarraNavegacion from '@/components/barra-navegacion';
 import PantallaCarga from '@/components/pantalla-carga';
 
 import {
   IconCalendarTime,
-  IconClock,
-  IconMapPin,
-  IconCalendarPlus
+  IconCalendarPlus,
+  IconCalendarUser,
+  IconBuildingStore,
+  IconChevronRight
 } from '@tabler/icons-react-native';
 
 import { inicioStyles } from '@/styles/inicio-styles';
@@ -24,17 +29,24 @@ const PantallaInicio = () => {
   const [usuario, setUsuario] = useState<any>(null);
   const [proximaCita, setProximaCita] = useState<any>(null);
   const [cargando, setCargando] = useState(true);
+  const [rol, setRol] = useState('');
 
   useFocusEffect(
     useCallback(() => {
       const cargarTodo = async () => {
         setCargando(true);
 
-        const resultadoCita = await obtenerProximaCita();
-        if (resultadoCita) setProximaCita(resultadoCita.datos);
+        const [resultadoPerfil, resultadoCita] = await Promise.all([
+          obtenerPerfil(),
+          obtenerProximaCita()
+        ]);
 
-        const resultadoPerfil = await obtenerPerfil();
-        if (resultadoPerfil) setUsuario(resultadoPerfil.datos);
+        if (resultadoPerfil) {
+          setUsuario(resultadoPerfil.datos);
+          setRol(resultadoPerfil?.datos.rol)
+        }
+
+        if (resultadoCita) setProximaCita(resultadoCita.datos);
 
         setCargando(false);
       };
@@ -65,7 +77,14 @@ const PantallaInicio = () => {
                 Hola
               </Text>
               <Text style={[inicioStyles.tituloBienvenida, { color: '#E42BB8' }]}>
-                {usuario?.nombres ?? '...'}!
+                {extraerPrimerNombre(usuario?.nombres) ?? '...'}!
+              </Text>
+
+              <Text
+                style={[inicioStyles.tituloBienvenida,
+                { color: '#9F167C', fontSize: 17}]}
+              >
+                {'>'} {usuario.rol}
               </Text>
             </View>
 
@@ -124,44 +143,88 @@ const PantallaInicio = () => {
                   style={inicioStyles.degradadoAgendar}
                 >
                   <TouchableOpacity
-                    style={{ flex: 1 }}
-                    onPress={() => router.push('/crear-cita')}
+                      style={{ flex: 1 }}
+                      onPress={() => {
+                        router.push(rol === 'especialista'
+                          ? '/horarios'
+                          : '/crear-cita')
+                      }}
                   >
-                    <IconCalendarPlus
-                      size={30}
-                      color="#E42BB8"
-                      strokeWidth={1.8}
-                    />
+                    {rol === 'especialista'
+                      ? <IconCalendarUser
+                          size={30}
+                          color="#E42BB8"
+                          strokeWidth={1.8}
+                        />
+                      : <IconCalendarPlus
+                          size={30}
+                          color="#E42BB8"
+                          strokeWidth={1.8}
+                        />
+                    }
+
                     <Text style={inicioStyles.tituloTarjeta}>
-                      Agendar cita
+                      {rol === 'especialista'
+                        ? 'Mis horarios'
+                        : 'Agendar cita'
+                      }
                     </Text>
                     <Text style={inicioStyles.datoTarjeta}>
-                      Reserva tu próxima cita
+                      {rol === 'especialista'
+                        ? 'Revisa tus horarios semanales'
+                        : 'Reserva tu próxima cita'
+                      }
                     </Text>
                   </TouchableOpacity>
                 </LinearGradient>
               </View>
+            </View>
 
-              <View style={inicioStyles.tarjeta}>
-                <IconClock
-                  size={30}
-                  color="#E42BB8"
-                  strokeWidth={1.8}
-                />
-                <Text style={inicioStyles.tituloTarjeta}>Horario</Text>
-                <Text style={inicioStyles.datoTarjeta}>Lunes a sábado</Text>
-                <Text style={inicioStyles.datoTarjeta}>8:00 a.m. - 6:00 p.m.</Text>
-              </View>
+            <View style={{flex: 1, marginTop: 6}}>
+              <Text
+                style={inicioStyles.tituloSeccion}
+              >
+                Más información
+              </Text>
 
-              <View style={inicioStyles.tarjeta}>
-                <IconMapPin
-                  size={30}
-                  color="#E42BB8"
-                  strokeWidth={1.8}
-                />
-                <Text style={inicioStyles.tituloTarjeta}>Dirección</Text>
-                <Text style={inicioStyles.datoTarjeta}>Carrera 14 # 10-25</Text>
-                <Text style={inicioStyles.datoTarjeta}>Armenia, Quindío</Text>
+              <View
+                style={[
+                  inicioStyles.tarjeta,
+                  { minHeight: 80, width: '100%'}
+                ]}
+              >
+                <TouchableOpacity
+                  style={{ flex: 1 }}
+                  onPress={() => router.push('/info-local')}
+                >
+                  <View
+                    style={[
+                      inicioStyles.contenedorBienvenida,
+                      { alignItems: 'center'}
+                    ]}
+                  >
+                    <View style={{flexShrink: 1}}>
+                      <IconBuildingStore
+                        size={25}
+                        color="#E42BB8"
+                        strokeWidth={1.9}
+                      />
+                      <Text style={[inicioStyles.tituloTarjeta, {marginBottom: 0}]}>
+                          Info local
+                      </Text>
+                    </View>
+                    <View style={{flex: 1, paddingLeft: 15}}>
+                      <Text style={inicioStyles.datoTarjeta}>
+                        Revisa aquí la información del local
+                      </Text>
+                    </View>
+                    <IconChevronRight
+                      size={40}
+                      color="#E42BB8"
+                      strokeWidth={1.5}
+                    />
+                  </View>
+                </TouchableOpacity>
               </View>
             </View>
           </View>

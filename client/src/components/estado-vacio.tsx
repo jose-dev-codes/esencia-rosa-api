@@ -6,17 +6,19 @@ type EstadoVacioProps = {
   imagen?: number;
   icono?: React.JSX.Element;
   texto: string
+  gap?: number
 };
 
 const EstadoVacio = ({
   opacidad,
   imagen,
   icono,
-  texto
+  texto,
+  gap
 }: EstadoVacioProps) => {
   return (
     <Animated.View style={{ opacity: opacidad, flex: 1 }}>
-      <View style={citasStyles.citasVacia}>
+      <View style={[citasStyles.citasVacia, { gap }]}>
         {icono
           ? icono
           : <Image

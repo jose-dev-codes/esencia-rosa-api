@@ -60,3 +60,14 @@ export const obtenerRol = async () => {
   const datos = JSON.parse(atob(payload));
   return datos.rol;
 };
+
+// Obtiene el id del usuario de AsyncStorage
+export const obtenerIdUsuario = async () => {
+  const token = await AsyncStorage.getItem('token');
+
+  if (!token) return null;
+
+  const payload = token.split('.')[1];
+  const datos = JSON.parse(atob(payload));
+  return datos.id;
+};

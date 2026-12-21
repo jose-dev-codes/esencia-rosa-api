@@ -9,7 +9,12 @@ import {
   IconUser,
   IconUserStar,
   IconCalendarFilled,
-  IconCalendarClock
+  IconCalendarUser,
+  IconSparkles,
+  IconCalendarWeek,
+  IconUsersGroup,
+  IconBuildingStore,
+  IconChevronRight
 } from '@tabler/icons-react-native';
 import { inicioStyles } from '@/styles/inicio-styles';
 import { useState, useRef, useCallback } from 'react';
@@ -61,11 +66,11 @@ const PantallaPanelAdmin = () => {
             <View
               style={[
                 inicioStyles.tarjetaEspecialidades,
-                  {
-                    paddingVertical: 15,
-                    paddingHorizontal: 10,
-                    gap: 5
-                  }
+                {
+                  paddingVertical: 15,
+                  paddingHorizontal: 10,
+                  gap: 5
+                }
               ]}
             >
               <IconCalendarFilled
@@ -149,7 +154,7 @@ const PantallaPanelAdmin = () => {
                   })}
                 >
                   <View style={inicioStyles.filaIconoBurbuja}>
-                    <IconUser
+                    <IconUsersGroup
                       size={30}
                       color="#E42BB8"
                       strokeWidth={1.9}
@@ -183,7 +188,7 @@ const PantallaPanelAdmin = () => {
                   style={{ padding: 11 }}
                   onPress={() => router.push('/citas')}
                 >
-                  <IconUserStar
+                  <IconCalendarWeek
                     size={30}
                     color="#E42BB8"
                     strokeWidth={1.9}
@@ -205,7 +210,7 @@ const PantallaPanelAdmin = () => {
                   style={{ padding: 11 }}
                   onPress={() => router.push('/servicios')}
                 >
-                  <IconUserStar
+                  <IconSparkles
                     size={30}
                     color="#E42BB8"
                     strokeWidth={1.9}
@@ -223,7 +228,49 @@ const PantallaPanelAdmin = () => {
               </View>
             </View>
 
-            <View style={{marginTop: 'auto'}}>
+            <View style={{flex: 1, marginTop: 12}}>
+              <View
+                style={[
+                  inicioStyles.tarjeta,
+                  { minHeight: 80, width: '100%' }
+                ]}
+              >
+                <TouchableOpacity
+                  style={{ flex: 1 }}
+                  onPress={() => router.push('/info-local')}
+                >
+                  <View
+                    style={[
+                      inicioStyles.contenedorBienvenida,
+                      {alignItems: 'center'}
+                    ]}
+                  >
+                    <View style={{flexShrink: 1}}>
+                      <IconBuildingStore
+                        size={25}
+                        color="#E42BB8"
+                        strokeWidth={1.9}
+                      />
+                      <Text style={[inicioStyles.tituloTarjeta, {marginBottom: 0}]}>
+                        Mi local
+                      </Text>
+                    </View>
+                    <View style={{flex: 1, paddingLeft: 15}}>
+                      <Text style={inicioStyles.datoTarjeta}>
+                        Gestiona aquí la información de tu local
+                      </Text>
+                    </View>
+                    <IconChevronRight
+                      size={40}
+                      color="#E42BB8"
+                      strokeWidth={1.5}
+                    />
+                  </View>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            <View style={{ marginTop: 'auto' }}>
               <Text
                 style={[
                   inicioStyles.tituloSeccion,
@@ -243,8 +290,11 @@ const PantallaPanelAdmin = () => {
                     }
                   ]}
                 >
-                  <TouchableOpacity style={{padding: 11}}>
-                    <IconCalendarClock
+                  <TouchableOpacity
+                    style={{ padding: 11 }}
+                    onPress={() => router.push('/horarios')}
+                  >
+                    <IconCalendarUser
                       size={30}
                       color="#D922AC"
                       strokeWidth={1.8}
@@ -274,7 +324,7 @@ const PantallaPanelAdmin = () => {
                     style={{ padding: 11 }}
                     onPress={() => router.push('/perfil')}
                   >
-                    <IconUserStar
+                    <IconUser
                       size={30}
                       color="#E42BB8"
                       strokeWidth={1.9}

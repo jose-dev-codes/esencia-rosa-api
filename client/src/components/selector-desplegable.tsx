@@ -5,13 +5,18 @@ import { crearCitaStyles } from '@/styles/crear-cita-styles';
 import { campoFormularioStyles } from '@/styles/campo-formulario-styles';
 
 type SelectorDesplegableProps = {
-  etiqueta: string;
-  icono: React.ComponentProps<
+  etiqueta?: string;
+  icono?: React.ComponentProps<
     typeof MaterialCommunityIcons
   >['name'];
   valor: string;
   deshabilitado?: boolean;
   error?: string;
+  marginBottom?: number;
+  fontSize?: number;
+  borderWidth?: number;
+  tieneValor?: boolean;
+  mostrarError?: boolean;
   alPresionar: () => void;
 };
 
@@ -21,6 +26,11 @@ const SelectorDesplegable = ({
   valor,
   deshabilitado = false,
   error,
+  marginBottom = 15,
+  fontSize = 16,
+  borderWidth = 2,
+  tieneValor = true,
+  mostrarError = true,
   alPresionar
 }: SelectorDesplegableProps) => {
   const tieneError = !!error;
@@ -33,33 +43,40 @@ const SelectorDesplegable = ({
 
   return (
     <>
-      <Text
-        style={[
-          campoFormularioStyles.etiqueta,
-          deshabilitado ? { color: '#A8A8A8' } : null
-        ]}
-      >
-        {etiqueta}
-      </Text>
+      {etiqueta && (
+        <Text
+          style={[
+            campoFormularioStyles.etiqueta,
+            deshabilitado ? { color: '#A8A8A8' } : null
+          ]}
+        >
+          {etiqueta}
+        </Text>
+      )}
 
       <TouchableOpacity
         style={[
           crearCitaStyles.selectorServicio,
           deshabilitado ? campoFormularioStyles.contenedorInputDeshabilitado : null,
-          tieneError ? crearCitaStyles.selectorServicioError : null
+          { marginBottom, borderWidth },
+          tieneError ? crearCitaStyles.selectorServicioError : null,
         ]}
         disabled={deshabilitado}
         onPress={alPresionar}
       >
-        <MaterialCommunityIcons
-          name={icono}
-          size={24}
-          color={colorIcono}
-        />
+        {icono && (
+          <MaterialCommunityIcons
+            name={icono}
+            size={24}
+            color={colorIcono}
+          />
+        )}
 
         <Text
           style={[
             crearCitaStyles.textoSelector,
+            { fontSize },
+            {color: tieneValor ? '#333333' : '#A0A0A0'},
             deshabilitado ? crearCitaStyles.textoSelectorDeshabilitado : null
           ]}
         >
@@ -73,7 +90,7 @@ const SelectorDesplegable = ({
         />
       </TouchableOpacity>
 
-      {tieneError
+      {tieneError && mostrarError
         ? <Text style={crearCitaStyles.mensajeError}>{error}</Text>
         : null
       }

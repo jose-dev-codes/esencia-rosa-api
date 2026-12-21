@@ -8,6 +8,7 @@ type ModalModificarProps = {
   nombre: string,
   adjetivo: string,
   advertencia?: string,
+  sinMensaje?: boolean,
   alCerrar: () => void,
   alConfirmar: () => void
 };
@@ -21,6 +22,7 @@ const ModalModificar = ({
   nombre,
   adjetivo,
   advertencia,
+  sinMensaje = false,
   alCerrar,
   alConfirmar
 }: ModalModificarProps) => {
@@ -37,9 +39,11 @@ const ModalModificar = ({
             {`${capitalizarPalabra(accion)} ${nombre}`}
           </Text>
 
-          <Text style={modalBaseStyles.mensajeModal}>
-            {`¿Estas seguro de que deseas ${accion} ${adjetivo} ${nombre}`}
-          </Text>
+          {!sinMensaje && (
+            <Text style={modalBaseStyles.mensajeModal}>
+              {`¿Estas seguro de que deseas ${accion} ${adjetivo} ${nombre}?`}
+            </Text>
+          )}
 
           {advertencia && (
             <Text style={modalBaseStyles.advertenciaModal}>

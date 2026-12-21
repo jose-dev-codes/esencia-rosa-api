@@ -7,7 +7,8 @@ type BotonTarjetaProps = {
   onPress: () => void,
   flex?: number,
   variante?: 'principal' | 'peligro',
-  borderColor?: string
+  borderColor?: string,
+  paddingVertical?: number,
 };
 
 // Botón plano, sin sombra, para usar dentro de las tarjetas de citas.
@@ -16,7 +17,8 @@ const BotonTarjeta = ({
   onPress,
   flex,
   variante = 'principal',
-  borderColor = 'rgba(228, 43, 184, 0.15)'
+  borderColor = 'rgba(228, 43, 184, 0.15)',
+  paddingVertical = 12,
 }: BotonTarjetaProps) => {
   return (
     <TouchableOpacity
@@ -31,7 +33,8 @@ const BotonTarjeta = ({
           borderColor:
             variante === 'principal'
               ? borderColor
-              : 'rgba(214, 48, 49, 0.15)'
+              : 'rgba(214, 48, 49, 0.15)',
+          paddingVertical
         }
       ]}
       onPress={onPress}

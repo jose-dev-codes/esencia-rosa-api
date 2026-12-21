@@ -2,7 +2,6 @@ import { StyleSheet } from 'react-native';
 
 export const botonTarjetaStyles = StyleSheet.create({
   boton: {
-    paddingVertical: 12,
     borderRadius: 12,
     borderWidth: 1
   },

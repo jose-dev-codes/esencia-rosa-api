@@ -1,6 +1,6 @@
-export const limpiarError = (
-  setter: (texto: string) => void
-) => {
+import type { Especialista } from "@/services/horarios-servicio";
+
+export const limpiarError = (setter: (texto: string) => void) => {
   setter('');
 };
 
@@ -114,4 +114,57 @@ export const obtenerFechaHoyISO = () => {
   const dia = String(hoy.getDate()).padStart(2, '0');
 
   return `${anio}-${mes}-${dia}`;
+};
+
+// Extrae el primer nombre de un usario
+export const extraerPrimerNombre = (nombre: string) => {
+    return nombre.split(' ')[0];
+};
+
+// Busca un especilista mediante su identificador
+export const buscarEspecialista = (
+  especialistas: Especialista[],
+  idEspecialista: string
+) => {
+
+  const especialista = especialistas.find((especialista) => {
+    return especialista.id_usuario.toString() === idEspecialista;
+  })
+
+  const nombres = extraerPrimerNombre(especialista?.nombres ?? '');
+
+  let nombreCompleto = `${nombres} ${especialista?.apellidos}`;
+
+  if (especialista?.rol === 'admin') {
+    nombreCompleto += ' - (Yo)';
+  }
+
+  return nombreCompleto;
+};
+
+export const generarHoras = (
+  inicio: string = '06:00',
+  fin: string = '22:00',
+  intervalo: number = 30
+) => {
+  const horas: string[] = [];
+
+  let [horaInicio, minutosInicio] = inicio.split(':').map(Number);
+  const [horaFin, minutosFin] = fin.split(':').map(Number);
+
+  while (
+    horaInicio < horaFin || (horaInicio === horaFin && minutosInicio <= minutosFin)
+  ) {
+    const hh = horaInicio.toString().padStart(2, '0');
+    const mm = minutosInicio.toString().padStart(2, '0');
+    horas.push(`${hh}:${mm}`);
+
+    minutosInicio += intervalo;
+    if (minutosInicio >= 60) {
+      minutosInicio -= 60;
+      horaInicio += 1;
+    }
+  }
+
+  return horas;
 };
