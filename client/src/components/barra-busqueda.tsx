@@ -20,7 +20,7 @@ const BarraBusqueda = ({
   placeholder,
   keyboardType = 'default',
   icono,
-  colorIcono = '#D922AC',
+  colorIcono = 'rgba(159, 22, 124, 0.45)',
   deshabilitado = false
 }: BarraBusquedaProps) => {
   return (
@@ -28,7 +28,12 @@ const BarraBusqueda = ({
       <View style={[
         campoFormularioStyles.contenedorInput,
         deshabilitado ? campoFormularioStyles.contenedorInputDeshabilitado : null,
-        { borderRadius: 50 , marginBottom: 8}
+        {
+          borderRadius: 50,
+          marginBottom: 8,
+          borderWidth: 0,
+          boxShadow: '0px 1px 2px 1px rgba(0, 0, 0, 0.08)',
+        }
       ]}>
         {icono && (
           <MaterialCommunityIcons
@@ -39,6 +44,7 @@ const BarraBusqueda = ({
         )}
 
         <TextInput
+          placeholderTextColor='rgba(159, 22, 124, 0.55)'
           style={campoFormularioStyles.campoTexto}
           value={value}
           onChangeText={onChangeText}

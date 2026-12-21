@@ -6,6 +6,8 @@ import {
   View
 } from 'react-native';
 
+import type { Usuario } from "@/types/usuarios";
+
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
@@ -20,9 +22,10 @@ import MaskedView from "@react-native-masked-view/masked-view";
 import {
   IconCalendarEvent,
   IconPhone,
-  IconUsers,
   IconUserStar,
-  IconPlus
+  IconPlus,
+  IconUsersGroup,
+  IconUser
 } from '@tabler/icons-react-native';
 
 import { obtenerRol } from "@/services/sesion-servicio";
@@ -44,17 +47,6 @@ import BarraScroll from "@/components/barra-scroll";
 import { citasStyles } from "@/styles/citas-styles";
 import { serviciosStyles } from "@/styles/servicios-styles";
 import { obtenerServiciosPorEspecialista } from "@/services/servicio-servicio";
-
-export type Usuario = {
-  id_usuario: number;
-  nombres: string;
-  apellidos: string;
-  correo: string;
-  numero_telefono: string;
-  fecha_nacimiento: string;
-  rol: string;
-  estado: string;
-};
 
 const PantallaUsuarios = () => {
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
@@ -186,6 +178,26 @@ const PantallaUsuarios = () => {
       usuario.correo.toLowerCase().includes(busquedaMinuscula);
   })
 
+  const obtenerTexto = () => {
+    if (busqueda !== '') {
+      return "¡No hay resultados!"
+    }
+
+    if (pestania === 'activo') {
+      return rolPanel === 'especialista'
+        ? '¡No hay especialistas activos!'
+        : '¡No hay clientes activos!'
+    }
+
+    if (pestania === 'inactivo') {
+      return rolPanel === 'especialista'
+        ? '¡No hay especialistas inactivos!'
+        : '¡No hay clientes inactivos!'
+    }
+
+    return '!No hay resultados!'
+  };
+
   const nombreCorto = (nombre: string) => (nombre ?? '').split(' ')[0];
 
   return (
@@ -196,8 +208,10 @@ const PantallaUsuarios = () => {
         <>
           <View style={usuariosStyles.encabezado}>
             <Encabezado titulo={rolPanel === 'especialista'
-              ? 'Especialistas'
-              : 'Clientes'}
+                ? 'Especialistas'
+                : 'Clientes'
+              }
+              mostrarAtras
             />
           </View>
 
@@ -282,14 +296,24 @@ const PantallaUsuarios = () => {
                         ]}
                       >
                         <View style={usuariosStyles.encabezadoTarjeta}>
-                          <IconUserStar
-                            size={30}
-                            color={usuario.estado === 'inactivo'
-                              ? '#A8A8A8'
-                              : '#D922AC'
-                            }
-                            strokeWidth={1.5}
-                          />
+                          {rolPanel === 'especialista'
+                            ? <IconUserStar
+                                size={30}
+                                color={usuario.estado === 'inactivo'
+                                  ? '#A8A8A8'
+                                  : '#D922AC'
+                                }
+                                strokeWidth={1.7}
+                              />
+                            : <IconUser
+                                size={30}
+                                color={usuario.estado === 'inactivo'
+                                  ? '#A8A8A8'
+                                  : '#D922AC'
+                                }
+                                strokeWidth={1.7}
+                              />
+                          }
 
                           <View
                             style={{
@@ -408,20 +432,14 @@ const PantallaUsuarios = () => {
                     color='#D922AC'
                     strokeWidth={1.5}
                   />
-                : <IconUsers
+                : <IconUsersGroup
                     size={100}
                     color='#D922AC'
                     strokeWidth={1.5}
                   />
               }
-              texto={pestania === 'activo'
-                ? rolPanel === 'especialista'
-                  ? '¡No hay especialistas activos!'
-                  : '¡No hay clientes activos!'
-                : rolPanel === 'especialista'
-                  ? '¡No hay especialistas inactivos!'
-                  : '¡No hay clientes inactivos!'
-              }
+              texto={obtenerTexto()}
+              gap={8}
             />
           )}
 
