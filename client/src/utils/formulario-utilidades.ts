@@ -52,6 +52,7 @@ export type Requisito = {
   mensaje: string
 };
 
+// Devuelve el mensaje del primer requisito que no se cumple
 export const obtenerError = (requisitos: Requisito[]) => {
   return requisitos.find(
     requisito => !requisito.condicion
@@ -62,12 +63,14 @@ export const formatearHora = (hora: string) => {
   return hora.slice(0, 5);
 };
 
+// Recibe AAAA-MM-DD y devuelve DD-MM-AAAA
 export const formatearFecha = (fecha: string) => {
   const soloFecha = fecha.split('T')[0];
   const [anio, mes, dia] = soloFecha.split('-');
   return `${dia}-${mes}-${anio}`;
 };
 
+// Precio con separador de miles colombiano
 export const formatearPrecio = (precio: string | number) => {
   return `$${Number(precio).toLocaleString('es-CO')}`;
 };
@@ -116,12 +119,11 @@ export const obtenerFechaHoyISO = () => {
   return `${anio}-${mes}-${dia}`;
 };
 
-// Extrae el primer nombre de un usario
 export const extraerPrimerNombre = (nombre: string) => {
-    return nombre.split(' ')[0];
+  return nombre.split(' ')[0];
 };
 
-// Busca un especilista mediante su identificador
+// Marca con (Yo) cuando el especialista es el propio admin
 export const buscarEspecialista = (
   especialistas: Especialista[],
   idEspecialista: string
@@ -142,6 +144,7 @@ export const buscarEspecialista = (
   return nombreCompleto;
 };
 
+// Horas del local por defecto, cada 30 minutos
 export const generarHoras = (
   inicio: string = '06:00',
   fin: string = '22:00',
@@ -168,3 +171,7 @@ export const generarHoras = (
 
   return horas;
 };
+
+// Quita tildes para buscar sin importar acentos
+export const quitarAcentos = (texto: string) =>
+  texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '');

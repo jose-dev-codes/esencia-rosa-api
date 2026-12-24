@@ -4,25 +4,52 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useState, useCallback } from 'react';
 import { useFocusEffect, router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import { obtenerPerfil } from '@/services/usuario-servicio';
-import { cerrarSesion } from '@/services/sesion-servicio';
-import { formatearFechaLarga } from '@/utils/formulario-utilidades';
 import MaskedView from '@react-native-masked-view/masked-view';
+
+import { obtenerPerfil } from '@/services/usuario-servicio';
+import { cerrarSesion, obtenerRol } from '@/services/sesion-servicio';
+import { formatearFechaLarga } from '@/utils/formulario-utilidades';
+
 import Encabezado from '@/components/encabezado';
 import Boton from '@/components/boton';
 import BarraNavegacion from '@/components/barra-navegacion';
 import PantallaCarga from '@/components/pantalla-carga';
 
+import type { Usuario } from '@/types/usuarios';
+
 import { perfilStyles } from '@/styles/perfil-styles';
 
 const PantallaPerfil = () => {
-  const [usuario, setUsuario] = useState<any>(null);
+  const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [cargando, setCargando] = useState(true);
+  const [cerrando, setCerrando] = useState(false);
+
+  const iniciales = usuario
+    ? `${usuario.nombres?.charAt(0) ?? ''}${usuario.apellidos?.charAt(0) ?? ''}`
+      .toUpperCase()
+    : '';
+
+  const manejarCerrarSesion = async () => {
+    // Evita cerrar dos veces con doble toque
+    if (cerrando) return;
+
+    setCerrando(true);
+
+    await cerrarSesion();
+    router.replace('/iniciar-sesion');
+  };
 
   useFocusEffect(
     useCallback(() => {
       const cargarPerfil = async () => {
-        setCargando(true);
+        const rol = await obtenerRol();
+
+        // Sin rol no hay sesión, se echa al intruso antes de cargar
+        if (!rol) {
+          router.dismissAll();
+          router.replace('/iniciar-sesion');
+          return;
+        }
 
         const resultado = await obtenerPerfil();
 
@@ -35,16 +62,6 @@ const PantallaPerfil = () => {
     }, [])
   );
 
-  const iniciales = usuario
-    ? `${usuario.nombres?.charAt(0) ?? ''}${usuario.apellidos?.charAt(0) ?? ''}`
-      .toUpperCase()
-    : '';
-
-  const manejarCerrarSesion = async () => {
-    await cerrarSesion();
-    router.replace('/iniciar-sesion');
-  };
-
   return (
     <SafeAreaView style={perfilStyles.contenedor}>
       {cargando ? (
@@ -52,7 +69,10 @@ const PantallaPerfil = () => {
       ) : (
         <>
           <View style={perfilStyles.encabezado}>
-            <Encabezado titulo='Mi perfil' />
+            <Encabezado
+              titulo='Mi perfil'
+              mostrarAtras={usuario?.rol === 'admin'}
+            />
           </View>
 
           <MaskedView
@@ -168,16 +188,19 @@ const PantallaPerfil = () => {
               </View>
 
               <Boton
-                texto='Cerrar sesión'
+                texto={cerrando ? 'Cerrando...' : 'Cerrar sesión'}
                 onPress={manejarCerrarSesion}
                 variante='secundario'
               />
             </ScrollView>
           </MaskedView>
 
-          <View style={perfilStyles.navegacion}>
-            <BarraNavegacion />
-          </View>
+          {/* El admin navega desde el panel, no usa la barra */}
+          {usuario?.rol !== 'admin' && (
+            <View style={perfilStyles.navegacion}>
+              <BarraNavegacion />
+            </View>
+          )}
         </>
       )}
     </SafeAreaView>

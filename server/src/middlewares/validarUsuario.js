@@ -1,6 +1,7 @@
 import {
     crearRequisitosNombre,
     crearRequisitosFecha,
+    crearRequisitosTelefono,
     obtenerError
 } from "../utils/validacionUtilidades.js";
 
@@ -89,24 +90,7 @@ export const validarUsuario = (req, res, next) => {
         });
     }
 
-    const requisitosTelefono = [
-        {
-            condicion: numero_telefono.trim().length > 0,
-            mensaje: "El teléfono es obligatorio."
-        },
-        {
-            condicion: numero_telefono.length >= 10,
-            mensaje: "El teléfono debe tener al menos 10 caracteres."
-        },
-        {
-            condicion: numero_telefono.length <= 15,
-            mensaje: "El teléfono no puede superar los 15 caracteres."
-        },
-        {
-            condicion: /^[0-9]+$/.test(numero_telefono),
-            mensaje: "El teléfono solo puede contener números."
-        }
-    ];
+    const requisitosTelefono = crearRequisitosTelefono(numero_telefono);
 
     const errorTelefono = obtenerError(requisitosTelefono);
 

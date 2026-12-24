@@ -1,15 +1,17 @@
-import { Modal, View, Text, ScrollView } from "react-native";
+import { Modal, View, Text, ScrollView } from 'react-native';
 
-import Boton from "@/components/boton";
-import BotonTarjeta from "@/components/boton-tarjeta";
-import { modalBaseStyles } from "@/styles/modal-base-styles";
-import { serviciosStyles } from "@/styles/servicios-styles";
-import { citasStyles } from "@/styles/citas-styles";
+import Boton from '@/components/boton';
+import BotonTarjeta from '@/components/boton-tarjeta';
 
-import type { Cita } from "@/screens/pantalla-citas";
-import type { Servicio } from "@/screens/pantalla-servicios";
-import type { Usuario } from "@/screens/pantalla-usuarios";
-import { capitalizarPrimeraLetra } from "@/utils/formulario-utilidades";
+import { capitalizarPrimeraLetra } from '@/utils/formulario-utilidades';
+
+import type { Cita } from '@/screens/pantalla-citas';
+import type { Servicio } from '@/screens/pantalla-servicios';
+import type { Usuario } from '@/types/usuarios';
+
+import { modalBaseStyles } from '@/styles/modal-base-styles';
+import { serviciosStyles } from '@/styles/servicios-styles';
+import { citasStyles } from '@/styles/citas-styles';
 
 type ModalAdminProps = {
   visible: boolean;

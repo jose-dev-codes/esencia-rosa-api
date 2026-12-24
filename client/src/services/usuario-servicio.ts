@@ -1,6 +1,4 @@
-import API_URL from "../../config/api";
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { verificarSesion } from './sesion-servicio';
+import { peticionAutenticada, peticionPublica } from './peticion-servicio';
 
 // Registra un nuevo usuario.
 export const registrarUsuario = async (
@@ -12,14 +10,8 @@ export const registrarUsuario = async (
   fechaNacimiento: string,
   rol?: string
 ) => {
-  const token = await AsyncStorage.getItem('token');
-
-  const respuesta = await fetch(`${API_URL}/usuarios`, {
+  return peticionPublica('/usuarios', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? {'Authorization': token} : {})
-    },
     body: JSON.stringify({
       nombres,
       apellidos,
@@ -28,76 +20,32 @@ export const registrarUsuario = async (
       numero_telefono: numeroTelefono,
       fecha_nacimiento: fechaNacimiento,
       rol: rol === '' ? 'cliente' : rol
-    }),
+    })
   });
-
-  const datos = await respuesta.json();
-  return { respuesta, datos };
 };
 
 // Consulta todos los usuarios.
 export const listarUsuarios = async (rol: string, estado: string) => {
-  const token = await AsyncStorage.getItem('token');
-
-  if (!token) return null;
-
   const parametros = new URLSearchParams();
 
   if (rol) parametros.append('rol', rol);
   if (estado) parametros.append('estado', estado);
 
-  const url = parametros.toString()
-    ? `${API_URL}/usuarios?${parametros.toString()}`
-    : `${API_URL}/usuarios`;
+  const ruta = parametros.toString()
+    ? `/usuarios?${parametros.toString()}`
+    : '/usuarios';
 
-  const respuesta = await fetch(url, {
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': token
-    }
-  });
-
-  const sesionValida = await verificarSesion(respuesta);
-
-  if (!sesionValida) return null;
-
-  const datos = await respuesta.json();
-
-  return { respuesta, datos };
+  return peticionAutenticada(ruta);
 };
 
 // Consulta un usuario por su ID.
 export const consultarUsuarioPorId = async (id: number) => {
-  const respuesta = await fetch(`${API_URL}/usuarios/${id}`);
-  const datos = await respuesta.json();
-
-  return { respuesta, datos };
+  return peticionPublica(`/usuarios/${id}`);
 };
 
+// Cuenta usuarios activos por rol.
 export const obtenerConteoUsuariosActivos = async () => {
-  const token = await AsyncStorage.getItem('token');
-
-  if (!token) return null;
-
-  const respuesta = await fetch(
-    `${API_URL}/usuarios/conteo-activos`,
-    {
-      headers: {
-        'Authorization': token
-      }
-    }
-  );
-
-  const sesionValida = await verificarSesion(respuesta);
-
-  if (!sesionValida) return null;
-
-  const datos = await respuesta.json();
-
-  return {
-    respuesta,
-    datos
-  };
+  return peticionAutenticada('/usuarios/conteo-activos');
 };
 
 // Actualiza los datos personales de un usuario.
@@ -109,86 +57,34 @@ export const actualizarUsuario = async (
   numeroTelefono: string,
   fechaNacimiento: string
 ) => {
-  const token = await AsyncStorage.getItem('token');
-
-  if (!token) return null;
-
-  const respuesta = await fetch(`${API_URL}/usuarios/${id}`, {
+  return peticionAutenticada(`/usuarios/${id}`, {
     method: 'PUT',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': token
-    },
     body: JSON.stringify({
       nombres,
       apellidos,
       correo,
       numero_telefono: numeroTelefono,
       fecha_nacimiento: fechaNacimiento
-    }),
+    })
   });
-
-  const sesionValida = await verificarSesion(respuesta);
-
-  if (!sesionValida) return null;
-
-  const datos = await respuesta.json();
-
-  return { respuesta, datos };
 };
 
 // Elimina un usuario por su ID.
 export const eliminarUsuario = async (id: number) => {
-  const token = await AsyncStorage.getItem('token');
-
-  if (!token) return null;
-
-  const respuesta = await fetch(`${API_URL}/usuarios/${id}`,
-    {
-      method: 'DELETE',
-      headers: {
-        'Authorization': token
-      }
-    }
-  );
-
-  const sesionValida = await verificarSesion(respuesta);
-
-  if (!sesionValida) return null;
-
-  const datos = await respuesta.json();
-
-  return {
-    respuesta,
-    datos
-  };
+  return peticionAutenticada(`/usuarios/${id}`, {
+    method: 'DELETE'
+  });
 };
 
 // Obtiene el perfil del usuario autenticado.
 export const obtenerPerfil = async () => {
-  const token = await AsyncStorage.getItem('token');
+  const resultado = await peticionAutenticada('/usuarios/perfil');
 
-  if (!token) return null;
-
-  const respuesta = await fetch(
-    `${API_URL}/usuarios/perfil`,
-    {
-      method: 'GET',
-      headers: {
-        'Authorization': token
-      }
-    }
-  );
-
-  const sesionValida = await verificarSesion(respuesta);
-
-  if (!sesionValida) return null;
-
-  const datos = await respuesta.json();
+  if (!resultado) return null;
 
   return {
-    respuesta,
-    datos: datos.usuario
+    respuesta: resultado.respuesta,
+    datos: resultado.datos.usuario
   };
 };
 
@@ -197,76 +93,22 @@ export const actualizarContrasena = async (
   id: number,
   contrasena: string
 ) => {
-  const token = await AsyncStorage.getItem('token');
-
-  if (!token) return null;
-
-  const respuesta = await fetch(`${API_URL}/usuarios/${id}/contrasena`, {
+  return peticionAutenticada(`/usuarios/${id}/contrasena`, {
     method: 'PATCH',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': token
-    },
-    body: JSON.stringify({
-      contrasena
-    }),
+    body: JSON.stringify({ contrasena })
   });
-
-  const sesionValida = await verificarSesion(respuesta);
-
-  if (!sesionValida) return null;
-
-  const datos = await respuesta.json();
-
-  return { respuesta, datos };
 };
 
 // Habilita un usuario.
 export const habilitarUsuario = async (id: number) => {
-  const token = await AsyncStorage.getItem('token');
-
-  if (!token) return null;
-
-  const respuesta = await fetch(
-    `${API_URL}/usuarios/${id}/habilitar`,
-    {
-      method: 'PATCH',
-      headers: {
-        'Authorization': token
-      }
-    }
-  );
-
-  const sesionValida = await verificarSesion(respuesta);
-
-  if (!sesionValida) return null;
-
-  const datos = await respuesta.json();
-
-  return {respuesta, datos};
+  return peticionAutenticada(`/usuarios/${id}/habilitar`, {
+    method: 'PATCH'
+  });
 };
 
 // Inhabilita un usuario.
 export const inhabilitarUsuario = async (id: number) => {
-  const token = await AsyncStorage.getItem('token');
-
-  if (!token) return null;
-
-  const respuesta = await fetch(
-    `${API_URL}/usuarios/${id}/inhabilitar`,
-    {
-      method: 'PATCH',
-      headers: {
-        'Authorization': token
-      }
-    }
-  );
-
-  const sesionValida = await verificarSesion(respuesta);
-
-  if (!sesionValida) return null;
-
-  const datos = await respuesta.json();
-
-  return {respuesta, datos};
+  return peticionAutenticada(`/usuarios/${id}/inhabilitar`, {
+    method: 'PATCH'
+  });
 };

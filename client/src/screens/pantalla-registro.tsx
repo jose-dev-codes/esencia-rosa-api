@@ -6,9 +6,8 @@ import {
 
 import { useEffect, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 import {
   actualizarCampo,
@@ -30,12 +29,15 @@ import Encabezado from '@/components/encabezado';
 import ModalExito from '@/components/modal-exito';
 import ModalFechaNacimiento from '@/components/modal-fecha-nacimiento';
 import SelectorDesplegable from '@/components/selector-desplegable';
-import ModalSelector from '@/components/modal-selector';
+import CampoInformativo from '@/components/campo-informativo';
 
 import { registroStyles } from '@/styles/registro-styles';
 import { registrarUsuario } from '@/services/usuario-servicio';
 
 const PantallaRegistro = () => {
+  const { rol: rolParam } = useLocalSearchParams();
+  const rolUsuario = rolParam === 'especialista' ? 'especialista' : '';
+
   const [nombresUsuario, setNombresUsuario] = useState('');
   const [apellidosUsuario, setApellidosUsuario] = useState('');
   const [correoUsuario, setCorreoUsuario] = useState('');
@@ -44,9 +46,7 @@ const PantallaRegistro = () => {
   const [fechaNacimientoUsuario, setFechaNacimientoUsuario] = useState('');
   const [mostrarExito, setMostrarExito] = useState(false);
   const [mostrarCalendario, setMostrarCalendario] = useState(false);
-  const [rolUsuario, setRolUsuario] = useState('');
   const [esAdmin, setEsAdmin] = useState(false);
-  const [mostrarSelectorRol, setMostrarSelectorRol] = useState(false);
   const [error, setError] = useState('');
   const [errores, setErrores] = useState<ErroresRegistro>({});
 
@@ -57,7 +57,6 @@ const PantallaRegistro = () => {
     setContrasenaUsuario('');
     setNumeroTelefonoUsuario('');
     setFechaNacimientoUsuario('');
-    setRolUsuario('');
     setError('');
     setErrores({});
   };
@@ -131,7 +130,10 @@ const PantallaRegistro = () => {
         behavior="padding"
       >
         <View style={registroStyles.encabezado}>
-          <Encabezado titulo={esAdmin ? 'Registro (admin)' : 'Registro'} />
+          <Encabezado
+            titulo={esAdmin ? 'Registro (admin)' : 'Registro'}
+            mostrarAtras={esAdmin}
+          />
         </View>
 
         <MaskedView
@@ -154,6 +156,14 @@ const PantallaRegistro = () => {
             contentContainerStyle={registroStyles.contenedor}
             keyboardShouldPersistTaps="handled"
           >
+
+            {esAdmin && (
+              <CampoInformativo
+                etiqueta='Rol'
+                valor={capitalizarPrimeraLetra(rolUsuario)}
+                nombreIcono='account-cog-outline'
+              />
+            )}
 
             <CampoFormulario
               label='Nombres'
@@ -249,24 +259,6 @@ const PantallaRegistro = () => {
               }}
             />
 
-            {esAdmin && (
-              <SelectorDesplegable
-                etiqueta='Rol'
-                icono='account-cog-outline'
-                valor={rolUsuario === ''
-                  ? 'Selecciona un rol'
-                  : rolUsuario === 'especialista'
-                    ? 'Especialista'
-                    : 'Cliente'
-                }
-                error={errores.rol}
-                alPresionar={() => {
-                  setMostrarSelectorRol(true);
-                  limpiarErroresCampo(setError, setErrores, 'rol');
-                }}
-              />
-            )}
-
             {error && <MensajeError mensaje={error} />}
 
             <View style={registroStyles.contenedorBotones}>
@@ -284,21 +276,6 @@ const PantallaRegistro = () => {
           alCerrar={() => setMostrarCalendario(false)}
           fechaSeleccionada={fechaNacimientoUsuario}
           alSeleccionar={(fecha) => setFechaNacimientoUsuario(fecha)}
-        />
-
-        <ModalSelector
-          visible={mostrarSelectorRol}
-          titulo='Selecciona un rol'
-          listaDatos={['cliente', 'especialista']}
-          alCerrar={() => setMostrarSelectorRol(false)}
-          alSeleccionar={setRolUsuario}
-          icono={
-            <MaterialCommunityIcons
-              name='account-outline'
-              size={20}
-              color='#D922AC'
-            />
-          }
         />
 
         <ModalExito

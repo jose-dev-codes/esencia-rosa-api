@@ -1,4 +1,5 @@
 import { obtenerError, Requisito } from '@/utils/formulario-utilidades';
+import { crearRequisitosTelefono } from '@/utils/validacion-utilidades';
 
 // Errores por campo del registro. Solo aparecen los campos que fallaron.
 export type ErroresRegistro = {
@@ -20,7 +21,7 @@ export type ErroresActualizacion = {
   fechaNacimiento?: string
 };
 
-// Errores por campo de acmbiar contraseña.
+// Errores por campo de cambiar contraseña.
 export type ErroresCambioContrasena = {
   contrasena?: string,
   confirmarContrasena?: string
@@ -104,25 +105,9 @@ export const validarDatosPersonales = (
   if (errorCorreo) errores.correo = errorCorreo;
 
   // Validación de teléfono
-  const requisitosTelefono: Requisito[] = [
-
-    {
-      condicion: numeroTelefono.trim().length > 0,
-      mensaje: 'El teléfono es obligatorio.'
-    },
-    {
-      condicion: numeroTelefono.length >= 10,
-      mensaje: 'El teléfono debe tener al menos 10 dígitos.'
-    },
-    {
-      condicion: numeroTelefono.length <= 15,
-      mensaje: 'El teléfono no puede superar los 15 dígitos.'
-    },
-    {
-      condicion: /^[0-9]+$/.test(numeroTelefono),
-      mensaje: 'El teléfono solo debe contener números.'
-    },
-  ];
+  const requisitosTelefono: Requisito[] = crearRequisitosTelefono(
+    numeroTelefono
+  );
 
   const errorTelefono = obtenerError(requisitosTelefono);
 
@@ -187,11 +172,11 @@ export const validarRol = (rol: string) => {
   const requisitosRol: Requisito[] = [
     {
       condicion: rol.trim().length > 0,
-      mensaje: "El rol es obligatorio."
+      mensaje: 'El rol es obligatorio.'
     },
     {
       condicion: rol.trim().length >= 3 && rol.trim().length <= 20,
-      mensaje: "El rol debe tener entre 3 y 20 caracteres."
+      mensaje: 'El rol debe tener entre 3 y 20 caracteres.'
     }
   ];
 

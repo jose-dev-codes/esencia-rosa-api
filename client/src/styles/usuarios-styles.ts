@@ -28,6 +28,11 @@ export const usuariosStyles = StyleSheet.create({
     gap: 10,
     alignItems: 'center'
   },
+  contenedorNombre: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    flex: 1
+  },
   nombre: {
     flex: 1,
     flexWrap: 'wrap',

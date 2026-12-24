@@ -8,3 +8,11 @@ export type Usuario = {
   rol: string;
   estado: string;
 };
+
+export type AccionModificar =
+  | 'habilitar'
+  | 'inhabilitar'
+  | 'eliminar'
+  | '';
+
+export type TipoPestania = 'activo' | 'inactivo';

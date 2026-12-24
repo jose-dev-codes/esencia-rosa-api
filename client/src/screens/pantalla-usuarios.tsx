@@ -1,24 +1,15 @@
-import { useCallback, useRef, useEffect, useState } from "react";
 import {
   Animated,
   ScrollView,
   Text,
   View
 } from 'react-native';
-
-import type { Usuario } from "@/types/usuarios";
-
-import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useRef, useEffect, useState } from 'react';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import {
-  listarUsuarios,
-  eliminarUsuario,
-  habilitarUsuario,
-  inhabilitarUsuario
-} from "@/services/usuario-servicio";
-import { usuariosStyles } from "@/styles/usuarios-styles";
-import { LinearGradient } from "expo-linear-gradient";
-import MaskedView from "@react-native-masked-view/masked-view";
+import { LinearGradient } from 'expo-linear-gradient';
+import MaskedView from '@react-native-masked-view/masked-view';
+
 import {
   IconCalendarEvent,
   IconPhone,
@@ -28,39 +19,58 @@ import {
   IconUser
 } from '@tabler/icons-react-native';
 
-import { obtenerRol } from "@/services/sesion-servicio";
-import { formatearFecha } from "@/utils/formulario-utilidades";
+import {
+  listarUsuarios,
+  eliminarUsuario,
+  habilitarUsuario,
+  inhabilitarUsuario
+} from '@/services/usuario-servicio';
+import { obtenerRol } from '@/services/sesion-servicio';
+import {
+  formatearFecha,
+  quitarAcentos,
+  extraerPrimerNombre as nombreCorto,
+  capitalizarPrimeraLetra as capitalizar
+} from '@/utils/formulario-utilidades';
+import { obtenerServiciosPorEspecialista } from '@/services/servicio-servicio';
 
-import BotonTarjeta from "@/components/boton-tarjeta";
-import Encabezado from "@/components/encabezado";
-import BarraBusqueda from "@/components/barra-busqueda";
-import ModalExito from "@/components/modal-exito";
-import PantallaCarga from "@/components/pantalla-carga";
-import PestaniaFiltro from "@/components/pestania-filtro";
-import ModalModificar from "@/components/modal-modificar";
-import EstadoVacio from "@/components/estado-vacio";
-import ModalAdmin from "@/components/modal-admin";
-import ModalMensaje from "@/components/modal-mensaje";
-import BotonFlotante from "@/components/boton-flotante";
-import BarraScroll from "@/components/barra-scroll";
+import BotonTarjeta from '@/components/boton-tarjeta';
+import Encabezado from '@/components/encabezado';
+import BarraBusqueda from '@/components/barra-busqueda';
+import ModalExito from '@/components/modal-exito';
+import PantallaCarga from '@/components/pantalla-carga';
+import PestaniaFiltro from '@/components/pestania-filtro';
+import ModalModificar from '@/components/modal-modificar';
+import EstadoVacio from '@/components/estado-vacio';
+import ModalAdmin from '@/components/modal-admin';
+import ModalMensaje from '@/components/modal-mensaje';
+import BotonFlotante from '@/components/boton-flotante';
+import BarraScroll from '@/components/barra-scroll';
 
-import { citasStyles } from "@/styles/citas-styles";
-import { serviciosStyles } from "@/styles/servicios-styles";
-import { obtenerServiciosPorEspecialista } from "@/services/servicio-servicio";
+import type { Usuario, AccionModificar, TipoPestania } from '@/types/usuarios';
+
+import { usuariosStyles } from '@/styles/usuarios-styles';
+import { citasStyles } from '@/styles/citas-styles';
+import { serviciosStyles } from '@/styles/servicios-styles';
 
 const PantallaUsuarios = () => {
+  const { rol: rolPanel } = useLocalSearchParams();
+
   const [usuarios, setUsuarios] = useState<Usuario[]>([]);
   const [rolUsuario, setRolUsuario] = useState('');
   const [altoContenido, setAltoContenido] = useState(0);
   const [altoVentana, setAltoVentana] = useState(0);
-  const [modalVisible, setModalVisible] = useState(false);
-  const [usuarioSeleccionado, setUsuarioSeleccionado] = useState<Usuario | null>(null);
+  const [modalExitoVisible, setModalExitoVisible] = useState(false);
+  const [usuarioSeleccionado, setUsuarioSeleccionado] =
+    useState<Usuario | null>(null);
   const [modalInfoVisible, setModalInfoVisible] = useState(false);
   const [modalConfirmacionVisible, setModalConfirmacionVisible] = useState(false);
-  const [accionModificar, setAccionModificar] = useState('');
+  const [accionModificar, setAccionModificar] = useState<AccionModificar>('');
   const [mensajeError, setMensajeError] = useState('');
+  const [tituloError, setTituloError] = useState('');
+  const [procesandoAccion, setProcesandoAccion] = useState(false);
   const [modalMensajeVisible, setModalMensajeVisible] = useState(false);
-  const [pestania, setPestania] = useState('activo');
+  const [pestania, setPestania] = useState<TipoPestania>('activo');
   const [busqueda, setBusqueda] = useState('');
   const [especialidadesTexto, setEspecialidadesTexto] = useState('');
   const [cargando, setCargando] = useState(true);
@@ -68,33 +78,118 @@ const PantallaUsuarios = () => {
   const insets = useSafeAreaInsets();
   const opacidad = useRef(new Animated.Value(1)).current;
   const posicionScroll = useRef(new Animated.Value(0)).current;
-  const { rol: rolPanel } = useLocalSearchParams();
 
   const yaCargo = useRef(false);
 
-  const cambiarPestania = (nuevaPestania: string) => {
-    if (nuevaPestania === pestania) return;
+  // Evita que el redireccionamiento se ejecute 2 veces en dev
+  const yaRedirigio = useRef(false);
 
-    Animated.timing(opacidad, {
-      toValue: 0,
-      duration: 7,
-      useNativeDriver: true
-    }).start(() => {
-      setPestania(nuevaPestania);
-    });
+  const esEspecialista = rolPanel === 'especialista';
+
+  const esRolPanelValido =
+    rolPanel === 'especialista' || rolPanel === 'cliente';
+
+  const rolPanelTexto = Array.isArray(rolPanel)
+    ? rolPanel[0] ?? ''
+    : rolPanel ?? '';
+
+  const esAdmin = rolUsuario === 'admin';
+
+  const textosAccion = {
+    habilitar: {
+      confirmando: 'Habilitando...',
+      exito: `${capitalizar(rolPanelTexto)} habilitado correctamente.`
+    },
+    inhabilitar: {
+      confirmando: 'Inhabilitando...',
+      exito: `${capitalizar(rolPanelTexto)} inhabilitado correctamente.`
+    },
+    eliminar: {
+      confirmando: 'Eliminando...',
+      exito: `${capitalizar(rolPanelTexto)} eliminado correctamente.`
+    },
   };
 
+  // Filtra por búsqueda, rol y estado ya vienen filtrados del back
+  const usuariosFiltrados = usuarios.filter((usuario) => {
+    const busquedaLimpia = quitarAcentos(busqueda.toLowerCase());
+    const nombreCompleto = quitarAcentos(
+      `${usuario.nombres} ${usuario.apellidos}`.toLowerCase()
+    );
+
+    const correo = quitarAcentos(usuario.correo.toLowerCase());
+    const palabras = busquedaLimpia.split(' ').filter(Boolean);
+
+    return palabras.every((palabra) =>
+      nombreCompleto.includes(palabra) || correo.includes(palabra)
+    );
+  });
+
+  const textosVacio = {
+    activo: esEspecialista
+      ? '¡No hay especialistas activos!'
+      : '¡No hay clientes activos!',
+    inactivo: esEspecialista
+      ? '¡No hay especialistas inactivos!'
+      : '¡No hay clientes inactivos!'
+  };
+
+  const textoVacioActual = busqueda !== ''
+    ? '¡No hay resultados!'
+    : textosVacio[pestania];
+
+  const colorIconoDato = usuarioSeleccionado?.estado === 'inactivo'
+    ? '#A8A8A8'
+    : '#E42BB8';
+
+  const nombreSeleccionado =
+    `${usuarioSeleccionado?.nombres ?? ''} ` +
+    `${usuarioSeleccionado?.apellidos ?? ''}`;
+
+  const fechaNacimientoSeleccionado = formatearFecha(
+    usuarioSeleccionado?.fecha_nacimiento ?? ''
+  );
+
+  const textoPlaceholder = `Buscar ${esEspecialista
+    ? 'especialistas'
+    : 'clientes'
+  } ${pestania === 'activo' ? 'activos' : 'inactivos'}...`;
+
+  const textoAccionActual = accionModificar
+    ? textosAccion[accionModificar]
+    : undefined;
+
+  const IconoVacio = esEspecialista
+    ? IconUserStar
+    : IconUsersGroup;
+
   const cargarUsuarios = async () => {
+    // Solo la primera vez se muestra carga, al volver no parpadea
     if (!yaCargo.current) setCargando(true);
 
-    const resultado = await listarUsuarios(rolPanel.toString(), pestania);
+    try {
+      const resultado = await listarUsuarios(rolPanelTexto, pestania);
 
-    if (resultado?.respuesta.ok) {
-      setUsuarios(resultado.datos.usuarios);
+      if (resultado?.respuesta.ok) {
+        setUsuarios(resultado.datos.usuarios);
+      } else if (resultado) {
+        mostrarError(
+          'No se pudo cargar.',
+          resultado.datos.error ?? 'No se pudo cargar la lista.'
+        );
+      }
+
+    } catch (error) {
+      console.error('No se pudo conectar con el servidor.', error);
+      mostrarError(
+        'No se pudo cargar.',
+        'No se pudo conectar con el servidor.'
+      );
+
+    } finally {
+      yaCargo.current = true;
+      setCargando(false);
     }
-
-    yaCargo.current = true;
-    setCargando(false);
 
     Animated.sequence([
       Animated.timing(opacidad, {
@@ -111,35 +206,93 @@ const PantallaUsuarios = () => {
   };
 
   const cargarEspecialidades = async () => {
-    if (!usuarioSeleccionado) return null;
+    if (!usuarioSeleccionado || !esEspecialista) return;
 
-    const id = usuarioSeleccionado?.id_usuario.toString() ?? '';
-    const especialidades = await obtenerServiciosPorEspecialista(id);
+    setEspecialidadesTexto('Cargando...');
 
-    if (especialidades?.respuesta.ok) {
-      const nombres = especialidades.datos
-        .map((s: { nombre: string }) => s.nombre)
-        .join(' - ');
-      setEspecialidadesTexto(nombres);
+    try {
+      const id = usuarioSeleccionado.id_usuario.toString();
+      const especialidades = await obtenerServiciosPorEspecialista(id);
+
+      if (especialidades?.respuesta.ok) {
+        const nombres = especialidades.datos
+          .map((s: { nombre: string }) => s.nombre)
+          .join(' - ');
+        setEspecialidadesTexto(nombres || 'Sin especialidad.');
+      } else {
+        setEspecialidadesTexto('No se pudieron cargar.');
+      }
+
+    } catch (error) {
+      console.error('No se pudo conectar con el servidor.', error);
+      setEspecialidadesTexto('No se pudieron cargar.');
     }
   };
 
-  // Muestra la confirmación para eliminar el usuario seleccionado.
-  const confirmarAccion = async (usuario: Usuario) => {
-    const id = Number(usuario?.id_usuario.toString() ?? '');
-    const resultado = accionModificar === 'inhabilitar'
-      ? await inhabilitarUsuario(id)
-      : accionModificar === 'eliminar'
-        ? await eliminarUsuario(id)
-        : await habilitarUsuario(id);
+  const cambiarPestania = (nuevaPestania: TipoPestania) => {
+    if (nuevaPestania === pestania) return;
 
-    if (resultado?.respuesta.ok) {
-      setModalVisible(true);
-      return;
-    }
+    Animated.timing(opacidad, {
+      toValue: 0,
+      duration: 7,
+      useNativeDriver: true
+    }).start(() => {
+      setPestania(nuevaPestania);
+    });
+  };
 
-    setMensajeError(resultado?.datos.error ?? 'No se pudo completar la acción.');
+  const mostrarError = (titulo: string, mensaje: string) => {
+    setTituloError(titulo);
+    setMensajeError(mensaje);
     setModalMensajeVisible(true);
+  };
+
+  const confirmarAccion = async (usuario: Usuario) => {
+    // Evita ejecutar la acción 2 veces con doble toque
+    if (procesandoAccion) return;
+
+    setProcesandoAccion(true);
+
+    try {
+      const id = usuario.id_usuario;
+      const acciones = {
+        inhabilitar: inhabilitarUsuario,
+        eliminar: eliminarUsuario,
+        habilitar: habilitarUsuario
+      };
+
+      const ejecutarAccion =
+        acciones[accionModificar as keyof typeof acciones] ??
+        habilitarUsuario;
+
+      const resultado = await ejecutarAccion(id);
+
+      setModalConfirmacionVisible(false);
+
+      if (resultado?.respuesta.ok) {
+        setModalExitoVisible(true);
+        return;
+      }
+
+      mostrarError(
+        '',
+        resultado?.datos.error ?? 'No se pudo completar la acción.'
+      );
+
+    } catch (error) {
+      console.error('No se pudo conectar con el servidor.', error);
+      setModalConfirmacionVisible(false);
+      mostrarError('', 'No se pudo conectar con el servidor.');
+
+    } finally {
+      setProcesandoAccion(false);
+    }
+  };
+
+  const cerrarModalInfo = () => {
+    setUsuarioSeleccionado(null);
+    setModalInfoVisible(false);
+    setEspecialidadesTexto('');
   };
 
   const mostrarConfirmacion = (usuario: Usuario) => {
@@ -147,17 +300,64 @@ const PantallaUsuarios = () => {
     setModalConfirmacionVisible(true);
   };
 
-  // Actualiza el listado cada vez que la pantalla recibe el foco.
+  const abrirConfirmacion = (accion: AccionModificar) => {
+    if (usuarioSeleccionado === null) return;
+
+    setModalInfoVisible(false);
+    setAccionModificar(accion);
+    mostrarConfirmacion(usuarioSeleccionado);
+  };
+
+  const esInactivo = (usuario: Usuario) => usuario.estado === 'inactivo';
+
+  const obtenerIconoUsuario = (
+    tamanio: number,
+    color: string,
+    grosor: number
+  ) => {
+    const Icono = esEspecialista ? IconUserStar : IconUser;
+
+    return (
+      <Icono
+        size={tamanio}
+        color={color}
+        strokeWidth={grosor}
+      />
+    );
+  };
+
+  const obtenerIconoDato = (Icono: typeof IconPhone) => (
+    <Icono
+      size={23}
+      color={colorIconoDato}
+      strokeWidth={1.6}
+    />
+  );
+
   useFocusEffect(
     useCallback(() => {
+      // Sin rol admin no se carga nada, la pantalla ya va a salir
+      if (rolUsuario !== 'admin' || !esRolPanelValido) return;
+
       cargarUsuarios();
-    }, [rolPanel, pestania])
+    }, [rolPanelTexto, pestania, rolUsuario])
   );
 
   useEffect(() => {
     const verificarRol = async () => {
       const rol = await obtenerRol();
       setRolUsuario(rol);
+
+      // Sin pila detrás, back() deja en blanco,
+      // por eso se borra todo y se va a inicio
+      if (
+        (rol !== 'admin' || !esRolPanelValido) &&
+        !yaRedirigio.current
+      ) {
+        yaRedirigio.current = true;
+        router.dismissAll();
+        router.replace('/inicio');
+      }
     };
 
     verificarRol();
@@ -167,38 +367,7 @@ const PantallaUsuarios = () => {
     if (modalInfoVisible) {
       cargarEspecialidades();
     }
-  }, [modalInfoVisible]);
-
-  // Filtra por búsqueda, rol y estado ya vienen filtrados del back
-  const usuariosFiltrados = usuarios.filter((usuario) => {
-    const busquedaMinuscula = busqueda.toLocaleLowerCase();
-
-    return usuario.nombres.toLowerCase().includes(busquedaMinuscula) ||
-      usuario.apellidos.toLowerCase().includes(busquedaMinuscula) ||
-      usuario.correo.toLowerCase().includes(busquedaMinuscula);
-  })
-
-  const obtenerTexto = () => {
-    if (busqueda !== '') {
-      return "¡No hay resultados!"
-    }
-
-    if (pestania === 'activo') {
-      return rolPanel === 'especialista'
-        ? '¡No hay especialistas activos!'
-        : '¡No hay clientes activos!'
-    }
-
-    if (pestania === 'inactivo') {
-      return rolPanel === 'especialista'
-        ? '¡No hay especialistas inactivos!'
-        : '¡No hay clientes inactivos!'
-    }
-
-    return '!No hay resultados!'
-  };
-
-  const nombreCorto = (nombre: string) => (nombre ?? '').split(' ')[0];
+  }, [modalInfoVisible, usuarioSeleccionado]);
 
   return (
     <SafeAreaView style={usuariosStyles.areaSegura}>
@@ -207,7 +376,7 @@ const PantallaUsuarios = () => {
       ) : (
         <>
           <View style={usuariosStyles.encabezado}>
-            <Encabezado titulo={rolPanel === 'especialista'
+            <Encabezado titulo={esEspecialista
                 ? 'Especialistas'
                 : 'Clientes'
               }
@@ -215,17 +384,10 @@ const PantallaUsuarios = () => {
             />
           </View>
 
-          <View  style={{marginTop: 20, marginHorizontal: 20}}>
+          <View style={{marginTop: 20, marginHorizontal: 20}}>
             <BarraBusqueda
               value={busqueda}
-              placeholder={`Buscar ${
-                rolPanel === 'especialista'
-                  ? 'especialistas'
-                  : 'clientes'
-                } ${pestania === 'activo'
-                  ? 'activos'
-                  : 'inactivos'
-                }...`}
+              placeholder={textoPlaceholder}
               icono='magnify'
               onChangeText={setBusqueda}
             />
@@ -286,126 +448,102 @@ const PantallaUsuarios = () => {
                     }
                     contentContainerStyle={usuariosStyles.contenedor}
                   >
-                    {usuariosFiltrados.map((usuario) => (
-                      <View
-                        key={usuario.id_usuario}
-                        style={[
-                          usuariosStyles.tarjeta,
-                          usuario.estado === 'inactivo' &&
-                          serviciosStyles.servicioInactivo
-                        ]}
-                      >
-                        <View style={usuariosStyles.encabezadoTarjeta}>
-                          {rolPanel === 'especialista'
-                            ? <IconUserStar
-                                size={30}
-                                color={usuario.estado === 'inactivo'
-                                  ? '#A8A8A8'
-                                  : '#D922AC'
-                                }
-                                strokeWidth={1.7}
-                              />
-                            : <IconUser
-                                size={30}
-                                color={usuario.estado === 'inactivo'
-                                  ? '#A8A8A8'
-                                  : '#D922AC'
-                                }
-                                strokeWidth={1.7}
-                              />
-                          }
+                    {usuariosFiltrados.map((usuario) => {
+                      const inactivo = esInactivo(usuario);
+
+                      return (
+                        <View
+                          key={usuario.id_usuario}
+                          style={[
+                            usuariosStyles.tarjeta,
+                            inactivo && serviciosStyles.servicioInactivo
+                          ]}
+                        >
+                          <View style={usuariosStyles.encabezadoTarjeta}>
+                            {obtenerIconoUsuario(
+                              30, inactivo ? '#A8A8A8' : '#D922AC', 1.7
+                            )}
+
+                            <View style={usuariosStyles.contenedorNombre}>
+                              <Text
+                                style={[
+                                  usuariosStyles.nombre,
+                                  inactivo && serviciosStyles.textoInactivo
+                                ]}
+                              >
+                                {nombreCorto(usuario.nombres)} {usuario.apellidos}
+                              </Text>
+                            </View>
+                          </View>
 
                           <View
-                            style={{
-                              flexDirection: 'row',
-                              flexWrap: 'wrap',
-                              flex: 1
-                            }}
-                          >
-                            <Text
-                              style={[
-                                usuariosStyles.nombre,
-                                usuario.estado === 'inactivo' &&
-                                serviciosStyles.textoInactivo
-                              ]}
-                            >
-                              {nombreCorto(usuario.nombres)} {usuario.apellidos}
-                            </Text>
-                          </View>
-                        </View>
+                            style={[
+                              usuariosStyles.separador,
+                              inactivo && { backgroundColor: '#A8A8A8' }
+                            ]}
+                          />
 
-                        <View
-                          style={[
-                            usuariosStyles.separador,
-                            usuario.estado === 'inactivo' &&
-                            { backgroundColor: '#A8A8A8' }
-                          ]}
-                        />
+                          <View style={usuariosStyles.contenedorTarjeta}>
+                            <View style={usuariosStyles.filaDatos}>
+                              <View style={usuariosStyles.contenedorTextoTarjeta}>
+                                <Text
+                                  style={[
+                                    usuariosStyles.etiqueta,
+                                    inactivo && serviciosStyles.textoInactivo
+                                  ]}
+                                >
+                                  Rol:
+                                </Text>
 
-                        <View style={usuariosStyles.contenedorTarjeta}>
-                          <View style={usuariosStyles.filaDatos}>
-                            <View style={usuariosStyles.contenedorTextoTarjeta}>
-                              <Text
-                                style={[
-                                  usuariosStyles.etiqueta,
-                                  usuario.estado === 'inactivo' &&
-                                  serviciosStyles.textoInactivo
-                                ]}
-                              >
-                                Rol:
-                              </Text>
+                                <Text
+                                  style={[
+                                    usuariosStyles.dato,
+                                    inactivo && serviciosStyles.textoInactivo
+                                  ]}
+                                >
+                                  {usuario.rol}
+                                </Text>
+                              </View>
 
-                              <Text
-                                style={[
-                                  usuariosStyles.dato,
-                                  usuario.estado === 'inactivo' &&
-                                  serviciosStyles.textoInactivo
-                                ]}
-                              >
-                                {usuario.rol}
-                              </Text>
+                              <View style={usuariosStyles.contenedorTextoTarjeta}>
+                                <Text
+                                  style={[
+                                    usuariosStyles.etiqueta,
+                                    inactivo && serviciosStyles.textoInactivo
+                                  ]}
+                                >
+                                  Estado:
+                                </Text>
+
+                                <Text
+                                  style={[
+                                    usuariosStyles.dato,
+                                    inactivo && serviciosStyles.textoInactivo
+                                  ]}
+                                >
+                                  {usuario.estado}
+                                </Text>
+                              </View>
                             </View>
 
-                            <View style={usuariosStyles.contenedorTextoTarjeta}>
-                              <Text
-                                style={[
-                                  usuariosStyles.etiqueta,
-                                  usuario.estado === 'inactivo' &&
-                                  serviciosStyles.textoInactivo
-                                ]}
-                              >
-                                Estado:
-                              </Text>
-
-                              <Text
-                                style={[
-                                  usuariosStyles.dato,
-                                  usuario.estado === 'inactivo' &&
-                                  serviciosStyles.textoInactivo
-                                ]}
-                              >
-                                {usuario.estado}
-                              </Text>
+                            <View style={{ flex: 1, justifyContent: 'center' }}>
+                              <BotonTarjeta
+                                texto='Administrar'
+                                borderColor={
+                                  inactivo
+                                    ? 'rgba(228, 43, 184, 0.50)'
+                                    : undefined
+                                }
+                                onPress={() => {
+                                  setUsuarioSeleccionado(usuario);
+                                  setModalInfoVisible(true);
+                                }}
+                              />
                             </View>
                           </View>
-
-                          <View style={{flex: 1, justifyContent: 'center'}}>
-                            <BotonTarjeta
-                              texto='Administrar'
-                              borderColor={
-                                usuario.estado === 'inactivo'
-                                  ? 'rgba(228, 43, 184, 0.50)'
-                                  : undefined
-                              }
-                              onPress={() => {
-                                setUsuarioSeleccionado(usuario);
-                                setModalInfoVisible(true);
-                              }}
-                            />
-                          </View>
                         </View>
-                      </View>
-                    ))}
+                      );
+                    })}
                   </ScrollView>
 
                   {usuariosFiltrados.length > 0 &&
@@ -426,27 +564,25 @@ const PantallaUsuarios = () => {
           {usuariosFiltrados.length === 0 && (
             <EstadoVacio
               opacidad={opacidad}
-              icono={ rolPanel === 'especialista'
-                ? <IconUserStar
-                    size={100}
-                    color='#D922AC'
-                    strokeWidth={1.5}
-                  />
-                : <IconUsersGroup
-                    size={100}
-                    color='#D922AC'
-                    strokeWidth={1.5}
-                  />
+              icono={
+                <IconoVacio
+                  size={100}
+                  color='#D922AC'
+                  strokeWidth={1.5}
+                />
               }
-              texto={obtenerTexto()}
+              texto={textoVacioActual}
               gap={8}
             />
           )}
 
-          {rolUsuario === 'admin' && rolPanel === 'especialista' && (
+          {esAdmin && esEspecialista && (
             <BotonFlotante
               texto='Especialista'
-              onPress={() => router.push('/registro')}
+              onPress={() => router.push({
+                pathname: '/registro',
+                params: { rol: 'especialista' }
+              })}
               icono={IconPlus}
               iconSize={32}
               strokeWidth={2.2}
@@ -458,98 +594,56 @@ const PantallaUsuarios = () => {
           <ModalAdmin
             visible={usuarioSeleccionado !== null && modalInfoVisible}
             elementoSeleccionado={usuarioSeleccionado}
-            tituloModal={rolPanel.toString()}
-            nombre={
-              `${usuarioSeleccionado?.nombres} ${usuarioSeleccionado?.apellidos}`
-            }
-            iconoPresentacion={
-              <IconUserStar
-                size={35}
-                color='#FFFFFF'
-                strokeWidth={1.5}
-              />
-            }
+            tituloModal={rolPanelTexto}
+            nombre={nombreSeleccionado}
+            iconoPresentacion={obtenerIconoUsuario(35, '#FFFFFF', 1.5)}
             etiquetaDatoLargo='Correo:'
             contenidoDatoLargo={usuarioSeleccionado?.correo ?? ''}
             etiquetaPrimerDatoCorto='Teléfono:'
             primerDatoCorto={usuarioSeleccionado?.numero_telefono ?? ''}
             tamañoTextoCorto={14}
-            iconoPrimerDatoCorto={
-              <IconPhone
-                size={23}
-                color={usuarioSeleccionado?.estado === 'inactivo'
-                  ? '#A8A8A8'
-                  : '#E42BB8'
-                }
-                strokeWidth={1.6}
-              />
-            }
+            iconoPrimerDatoCorto={obtenerIconoDato(IconPhone)}
             etiquetaSegundoDatoCorto='Nacimiento:'
-            segundoDatoCorto={
-              formatearFecha(usuarioSeleccionado?.fecha_nacimiento ?? '')
-            }
-            iconoSegundoDatoCorto={
-              <IconCalendarEvent
-                size={23}
-                color={usuarioSeleccionado?.estado === 'inactivo'
-                  ? '#A8A8A8'
-                  : '#E42BB8'
-                }
-                strokeWidth={1.6}
-              />
-            }
-            etiquetaTercerDatoCorto={rolPanel === 'especialista'
-              ? 'Especialidades:'
-              : ''}
+            segundoDatoCorto={fechaNacimientoSeleccionado}
+            iconoSegundoDatoCorto={obtenerIconoDato(IconCalendarEvent)}
+            etiquetaTercerDatoCorto={esEspecialista ? 'Especialidades:' : ''}
             tercerDatoCorto={especialidadesTexto || 'Sin especialidad.'}
             condicionBotonesModal={false}
-            esAdmin={rolUsuario === 'admin'}
-            alCerrar={() => setUsuarioSeleccionado(null)}
-            alPresionarCerrar={() => {
-              setUsuarioSeleccionado(null);
-              setModalInfoVisible(false);
-              setEspecialidadesTexto('');
-            }}
+            esAdmin={esAdmin}
+            alCerrar={cerrarModalInfo}
+            alPresionarCerrar={cerrarModalInfo}
             alPresionarAgendar={() => { }}
-            alPresionarHabilitar={() => {
-              if (usuarioSeleccionado !== null) {
-                setModalInfoVisible(false);
-
-                usuarioSeleccionado.estado === 'activo'
-                  ? setAccionModificar('inhabilitar')
-                  : setAccionModificar('habilitar')
-
-                mostrarConfirmacion(usuarioSeleccionado);
-              }
-            }}
-            alPresionarEliminar={() => {
-              if (usuarioSeleccionado !== null) {
-                setModalInfoVisible(false);
-                setAccionModificar('eliminar');
-                setModalConfirmacionVisible(true);
-              }
-            }}
+            alPresionarHabilitar={() => abrirConfirmacion(
+              usuarioSeleccionado?.estado === 'activo'
+                ? 'inhabilitar'
+                : 'habilitar'
+            )}
+            alPresionarEliminar={() => abrirConfirmacion('eliminar')}
           />
 
-          {rolUsuario === 'admin' && (
+          {esAdmin && (
             <ModalModificar
               visible={accionModificar !== '' && modalConfirmacionVisible}
               accion={accionModificar}
               adjetivo='este'
-              nombre={rolPanel.toString()}
+              nombre={rolPanelTexto}
               advertencia={
                 accionModificar === 'eliminar'
                   ? 'Si confirmas, no podrás recuperarlo.'
                   : ''
               }
+              textoConfirmar={procesandoAccion
+                ? textoAccionActual?.confirmando
+                : undefined
+              }
               alCerrar={() => {
+                if (procesandoAccion) return;
                 setAccionModificar('');
                 setModalConfirmacionVisible(false);
                 setModalInfoVisible(true);
               }}
               alConfirmar={() => {
                 if (usuarioSeleccionado !== null) {
-                  setModalConfirmacionVisible(false);
                   confirmarAccion(usuarioSeleccionado);
                 }
               }}
@@ -558,25 +652,23 @@ const PantallaUsuarios = () => {
 
           <ModalMensaje
             visible={modalMensajeVisible}
-            titulo={`No se pudo ${accionModificar}.`}
+            titulo={tituloError || `No se pudo ${accionModificar}.`}
             mensaje={mensajeError}
             alCerrar={() => {
               setModalMensajeVisible(false);
               setMensajeError('');
-              setModalInfoVisible(true);
+              setTituloError('');
+
+              // Solo se vuelve al modal si el error fue de una acción
+              if (accionModificar) setModalInfoVisible(true);
             }}
           />
 
           <ModalExito
-            visible={modalVisible}
-            mensaje={accionModificar === 'habilitar'
-              ? 'Usuario habilitado correctamente.'
-              : accionModificar === 'eliminar'
-                ? 'Usuario eliminado correctamente.'
-                : 'Usuario inhabilitado correctamente.'
-            }
+            visible={modalExitoVisible}
+            mensaje={textoAccionActual?.exito ?? ''}
             onClose={() => {
-              setModalVisible(false);
+              setModalExitoVisible(false);
               setAccionModificar('');
               setUsuarioSeleccionado(null);
               cargarUsuarios();

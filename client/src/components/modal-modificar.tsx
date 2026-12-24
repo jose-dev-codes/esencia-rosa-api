@@ -9,6 +9,7 @@ type ModalModificarProps = {
   adjetivo: string,
   advertencia?: string,
   sinMensaje?: boolean,
+  textoConfirmar?: string,
   alCerrar: () => void,
   alConfirmar: () => void
 };
@@ -23,6 +24,7 @@ const ModalModificar = ({
   adjetivo,
   advertencia,
   sinMensaje = false,
+  textoConfirmar,
   alCerrar,
   alConfirmar
 }: ModalModificarProps) => {
@@ -65,7 +67,7 @@ const ModalModificar = ({
             />
 
             <Boton
-              texto={`Si, ${accion}`}
+              texto={textoConfirmar ?? `Si, ${accion}`}
               onPress={alConfirmar}
               flex={1}
               borderRadius={8}

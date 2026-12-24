@@ -255,7 +255,7 @@ const PantallaActualizarUsuario = () => {
           <ModalExito
             visible={mostrarExito}
             mensaje='Datos actualizados correctamente.'
-            onClose={() => router.replace('/perfil')}
+            onClose={() => router.back()}
           />
         </KeyboardAvoidingView>
       )}
