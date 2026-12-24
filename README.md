@@ -9,6 +9,16 @@ Permite a los clientes:
 - Ver y actualizar su perfil.
 - Cambiar su contraseña.
 - Consultar servicios, especialistas y gestionar citas: crear, reagendar, cancelar, ver próximas e historial.
+- Consultar la información del local.
+
+Permite a los especialistas:
+- Ver su perfil y sus horarios semanales.
+- Consultar la información del local.
+
+Permite a la administradora:
+- Gestionar especialistas y clientes: registrar especialistas, buscar, ver detalles, actualizar, habilitar, inhabilitar y eliminar.
+- Gestionar servicios y horarios de especialistas.
+- Gestionar la información del local.
 
 Permite a la aplicación:
 - Proteger las rutas con autenticación JWT.
@@ -22,13 +32,18 @@ Permite a la aplicación:
 - TypeScript
 - Expo Router
 - AsyncStorage
+- Tabler Icons y Expo Vector Icons
+- Expo Linear Gradient y Masked View
+- React Native Safe Area Context
+- Fuente Poppins
 
 **Backend — `server/`:**
 - Node.js + Express
-- PostgreSQL
+- PostgreSQL con `pg`, sin ORM
 - JWT (jsonwebtoken)
 - bcryptjs
-- express-validator / middlewares propios
+- CORS y dotenv
+- Middlewares propios de autenticación y validación
 
 **Herramientas:**
 - pnpm (no se usa npm)
@@ -178,6 +193,7 @@ Base: `http://localhost:3000/api`
 - `PATCH /servicios/:id/inhabilitar` — inhabilitar servicio
 - `DELETE /servicios/:id` — eliminar servicio
 - `GET /servicios/:id/especialistas` — especialistas que ofrecen un servicio
+- `GET /servicios/especialistas/:id/servicios` — servicios que ofrece un especialista
 
 **Reglas de servicios que deben bloquearse:**
 - Crear válido → `201` y crea el servicio en `activo`
@@ -200,6 +216,23 @@ Base: `http://localhost:3000/api`
 - Listar como admin → `200` con todos, `activo` e `inactivo`
 - Listar como cliente → `200` solo con `activo`
 
+**Usuarios — administración:**
+- `GET /usuarios?rol=especialista&estado=activo` — listar por rol y estado, solo admin
+- `GET /usuarios/conteo-activos` — conteo de activos por rol, solo admin
+- `POST /usuarios` con token de admin y `rol: especialista` — registrar especialista
+- `PATCH /usuarios/:id/habilitar` — habilitar usuario, solo admin
+- `PATCH /usuarios/:id/inhabilitar` — inhabilitar usuario, solo admin
+- `DELETE /usuarios/:id` — eliminar usuario, propietario o admin
+
+**Horarios:**
+- `GET /horarios?idEspecialista=...` — horarios de un especialista, con sesión
+- `POST /horarios` — crear o actualizar el horario de un día (`id_especialista`, `dia_semana`, `hora_inicio`, `hora_fin`), solo admin
+- `DELETE /horarios?idEspecialista=...&diaSemana=...` — eliminar el horario de un día, solo admin
+
+**Info local:**
+- `GET /info-local` — información del local y conteos de activos, con sesión
+- `POST /info-local` — crear o actualizar dirección, teléfono y horas de semana y fin de semana, solo admin
+
 ### Pruebas del frontend con Expo Go
 
 1. **Registro:** registrar usuario nuevo → debe salir `ModalExito` y llevar a iniciar sesión.
@@ -220,13 +253,20 @@ Base: `http://localhost:3000/api`
 16. **Servicios — Eliminar:** en `Detalles del servicio`, dar `Eliminar` → debe salir `ModalModificar` con `Si tiene citas asociadas no se podrá eliminar.` Confirmar sin citas → debe salir `ModalExito` con `Servicio eliminado correctamente.` Confirmar con citas → debe salir `ModalMensaje` con triángulo `alert-outline` y `No se puede eliminar el servicio porque tiene citas asociadas.`
 17. **Servicios — Pestañas y texto:** `Todos` muestra todos, `Activos` solo `activo`, `Inactivos` solo `inactivo`. El nombre del servicio va en su propia cajita `contenedorTexto` con `flex: 1` y `minWidth: 0`, y el texto con `flexWrap: 'wrap'` y `width: '100%'` para que no se salga del modal y crezca para abajo.
 18. **Servicios — Modales reutilizables:** `ModalEstados` se reutilizó como `ModalMensaje`, con `titulo`, `mensaje` y triángulo, para errores como el de eliminar con citas, en vez del `Alert` nativo.
+19. **Panel admin:** entrar como admin → debe ver tarjetas de especialistas, clientes, servicios, horarios e info local, con conteos de activos.
+20. **Usuarios:** entrar a especialistas o clientes → pestañas Activos / Inactivos, búsqueda sin importar acentos, iconos por rol y estado vacío sin resultados.
+21. **Administrar usuario:** tocar un usuario → modal con sus datos y especialidades si es especialista. Habilitar, inhabilitar y eliminar piden confirmación, y al dar `No` vuelve el modal con la info intacta.
+22. **Registrar especialista:** desde especialistas, botón flotante → registro con rol fijo Especialista en campo informativo, sin selector de rol.
+23. **Horarios:** como admin, elegir especialista y día → crear, actualizar y eliminar horario. Como especialista, `Mis horarios` muestra los suyos.
+24. **Info local:** cualquier rol la consulta. Como admin, gestionar dirección, teléfono y horas de semana y fin de semana.
+25. **Perfil admin:** sin barra de navegación, con botón de retroceso. Actualizar datos vuelve con `back`, sin montar otra instancia del perfil.
 
 ## Metodología de versionamiento
 
 - Rama principal: `main` — siempre estable.
-- Ramas de módulo: `modulo/autenticacion`, `modulo/servicios`, `modulo/citas`, `modulo/especialistas`.
+- Ramas de módulo: `modulo/autenticacion`, `modulo/servicios`, `modulo/citas`, `modulo/admin`.
 - Ramas de funcionalidad: `funcionalidad/nombre`.
-- Commits en español, descriptivos.
+- Commits en español, descriptivos, por funcionalidad completa con lógica y diseño juntos.
 - Pruebas antes de integrar.
 - Merge local, sin Pull Requests como habitual.
 - No se usa rama `desarrollo` permanente.
@@ -251,3 +291,13 @@ Base: `http://localhost:3000/api`
     - Validaciones en backend: nombre 3-50 único, descripción 5-500, costo > 0 y <= 99999999.99, duración entero > 0, id entero, no eliminar con citas, no habilitar ya habilitado ni inhabilitar ya inhabilitado.
     - Frontend: crear, actualizar, administrar con `ModalModificar` y `ModalExito`, `ModalMensaje` reutilizado de `ModalEstados`, pestañas Todos / Activos / Inactivos.
     - Pruebas de regresión en Postman y Expo Go aprobadas.
+- **Hito 5:** implementación del módulo de administración, en curso.
+    - Panel admin con conteos de usuarios activos por rol.
+    - Gestión de especialistas y clientes: listar por rol y estado, buscar sin importar acentos, registrar especialistas con rol fijo, actualizar, habilitar, inhabilitar y eliminar con confirmación.
+    - Horarios de especialistas por día: crear o actualizar y eliminar como admin, consultar como especialista.
+    - Info local: consulta para todos los roles y gestión de dirección, teléfono y horas como admin.
+    - Perfil de admin sin barra de navegación y con botón de retroceso.
+    - Refactor: `peticion-servicio` para peticiones públicas y autenticadas, validación de teléfono compartida en frontend y backend.
+    - Pruebas de regresión en Expo Go aprobadas.
+    - Pendiente: registrar y administrar las especialidades del especialista.
+
