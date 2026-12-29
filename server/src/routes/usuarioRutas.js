@@ -10,6 +10,7 @@ import {
 import { verificarPropietario } from "../middlewares/verificarPropietario.js";
 import { verificarAdministrador } from "../middlewares/verificarAdministrador.js";
 import { validarUsuario, validarContrasena } from "../middlewares/validarUsuario.js";
+import { validarEspecialidades } from "../middlewares/validarEspecialidad.js";
 
 // Crea el enrutador de usuarios.
 const router = Router();
@@ -20,6 +21,7 @@ router.post(
     verificarAutenticacionOpcional,
     validarUsuario,
     validarContrasena,
+    validarEspecialidades,
     usuarioControlador.registrarUsuario
 );
 

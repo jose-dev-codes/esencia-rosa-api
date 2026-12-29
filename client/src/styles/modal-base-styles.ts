@@ -74,4 +74,18 @@ export const modalBaseStyles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: 10,
   },
+  botonFlotante: {
+    position: 'absolute',
+    top: -5,
+    right: -1,
+    width: 48,
+    height: 36,
+    borderRadius: 8,
+    borderColor: 'rgba(228, 43, 184, 0.3)',
+    borderWidth: 1,
+    backgroundColor: '#FFFFFF',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 10
+  }
 });

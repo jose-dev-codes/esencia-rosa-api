@@ -19,6 +19,12 @@ export const registrarUsuario = async (req, res) => {
             req.body, req.usuario
         );
 
+        if (resultado.servicioNoEncontrado) {
+            return res.status(404).json({
+                error: "Servicio no encontrado."
+            });
+        }
+
         if (!resultado.exito) {
             return res.status(400).json({
                 error: resultado.error
@@ -149,6 +155,12 @@ export const eliminarUsuario = async (req, res) => {
         if (resultado.noEncontrado) {
             return res.status(404).json({
                 error: "Usuario no encontrado."
+            });
+        }
+
+        if (!resultado.exito) {
+            return res.status(400).json({
+                error: resultado.error
             });
         }
 

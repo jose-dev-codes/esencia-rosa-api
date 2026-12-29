@@ -22,6 +22,9 @@ import horarioRutas from "./routes/horarioRutas.js";
 // Importa las rutas de info local.
 import infoLocalRutas from "./routes/infoLocalRutas.js";
 
+// Importa las rutas de las especialidades.
+import especialidadRutas from "./routes/especialidadRutas.js";
+
 // Crea la aplicación de Express.
 const app = express();
 
@@ -48,6 +51,9 @@ app.use("/api/horarios", horarioRutas);
 
 // Registra las rutas del módulo de info local.
 app.use("/api/info-local", infoLocalRutas);
+
+// Registra las rutas de las especialidades del especialista.
+app.use("/api/especialidades", especialidadRutas);
 
 // Define una ruta básica para comprobar que la API funciona.
 app.get("/", (req, res) => {

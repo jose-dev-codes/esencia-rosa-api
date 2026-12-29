@@ -143,12 +143,19 @@ export const habilitarServicio = async (req, res) => {
     }
 };
 
-
 export const obtenerServiciosPorEspecialista = async (req, res) => {
     try {
         const id = Number(req.params.id);
 
-        const resultado = await servicioServicio.obtenerServiciosPorEspecialista(id);
+        const resultado = await servicioServicio.obtenerServiciosPorEspecialista(
+            id, req.usuario
+        );
+
+        if (resultado.sinAutorizacion) {
+            return res.status(403).json({
+                error: resultado.error
+            });
+        }
 
         if (resultado.usuarioNoEncontrado) {
             return res.status(400).json({

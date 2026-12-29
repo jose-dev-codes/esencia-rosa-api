@@ -167,7 +167,26 @@ export const inhabilitarServicio = async (idServicio, rol) => {
 };
 
 // Obtiene los servicios que ofrece un especialista
-export const obtenerServiciosPorEspecialista = async (idEspecialista) => {
+export const obtenerServiciosPorEspecialista = async (
+    idEspecialista, ejecutor
+) => {
+    if (ejecutor.rol === 'cliente') {
+        return {
+            exito: false,
+            sinAutorizacion: true,
+            error: "Usted no tiene autorización."
+        };
+    }
+
+    if (ejecutor.rol === 'especialista' &&
+        Number(ejecutor.id) !== idEspecialista
+    ) {
+        return {
+            exito: false,
+            sinAutorizacion: true,
+            error: "Solo puedes ver tus propios servicios."
+        };
+    }
     const usuario = await buscarUsuarioPorId(idEspecialista);
 
     if (!usuario) {

@@ -4,16 +4,6 @@ import { useCallback, useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { obtenerPerfil } from '@/services/usuario-servicio';
-import { obtenerProximaCita } from '@/services/cita-servicio';
-import {
-  formatearFechaLarga,
-  formatearHora12,
-  extraerPrimerNombre
-} from '@/utils/formulario-utilidades';
-import Encabezado from '@/components/encabezado';
-import BarraNavegacion from '@/components/barra-navegacion';
-import PantallaCarga from '@/components/pantalla-carga';
 
 import {
   IconCalendarTime,
@@ -23,13 +13,30 @@ import {
   IconChevronRight
 } from '@tabler/icons-react-native';
 
+import { obtenerPerfil } from '@/services/usuario-servicio';
+import { obtenerProximaCita } from '@/services/cita-servicio';
+import {
+  formatearFechaLarga,
+  formatearHora12,
+  extraerPrimerNombre
+} from '@/utils/formulario-utilidades';
+
+import Encabezado from '@/components/encabezado';
+import BarraNavegacion from '@/components/barra-navegacion';
+import PantallaCarga from '@/components/pantalla-carga';
+
+import type { Usuario } from '@/types/usuarios';
+
 import { inicioStyles } from '@/styles/inicio-styles';
 
 const PantallaInicio = () => {
-  const [usuario, setUsuario] = useState<any>(null);
+  const [usuario, setUsuario] = useState<Usuario | null>(null);
   const [proximaCita, setProximaCita] = useState<any>(null);
   const [cargando, setCargando] = useState(true);
   const [rol, setRol] = useState('');
+
+  const nombreUsuario =
+    `${usuario?.nombres ?? ''} ${usuario?.apellidos ?? ''}`;
 
   useFocusEffect(
     useCallback(() => {
@@ -77,14 +84,14 @@ const PantallaInicio = () => {
                 Hola
               </Text>
               <Text style={[inicioStyles.tituloBienvenida, { color: '#E42BB8' }]}>
-                {extraerPrimerNombre(usuario?.nombres) ?? '...'}!
+                {extraerPrimerNombre(usuario?.nombres ?? '') || '...'}!
               </Text>
 
               <Text
                 style={[inicioStyles.tituloBienvenida,
                 { color: '#9F167C', fontSize: 17}]}
               >
-                {'>'} {usuario.rol}
+                {'>'} {usuario?.rol ?? ''}
               </Text>
             </View>
 
@@ -107,33 +114,68 @@ const PantallaInicio = () => {
             <Text style={inicioStyles.tituloSeccion}>Lo que necesitas</Text>
 
             <View style={inicioStyles.contenedorTarjetas}>
-              <View style={inicioStyles.tarjeta}>
-                <IconCalendarTime
-                  size={30}
-                  color="#E42BB8"
-                  strokeWidth={1.8}
-                />
+              {rol === 'especialista' ? (
+                <View style={[inicioStyles.tarjetaAgendar, {minHeight: 145.5}]}>
+                  <LinearGradient
+                    colors={['#FFFFFF', 'rgba(228, 43, 184, 0.20)']}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 0, y: 1.6 }}
+                    style={inicioStyles.degradadoAgendar}
+                  >
+                    <TouchableOpacity
+                      style={{ flex: 1 }}
+                      onPress={() => router.push({
+                        pathname: '/especialidades',
+                        params: {
+                          id_usuario: usuario?.id_usuario,
+                          nombre: nombreUsuario
+                        }
+                      })}
+                    >
+                      <MaterialCommunityIcons
+                        name='hand-heart'
+                        size={32}
+                        color='#E42BB8'
+                      />
 
-                <Text style={inicioStyles.tituloTarjeta}>Próxima cita</Text>
+                      <Text style={inicioStyles.tituloTarjeta}>
+                        Especialidades
+                      </Text>
+                      <Text style={inicioStyles.datoTarjeta}>
+                        Revisa aquí tus especialidades
+                      </Text>
+                    </TouchableOpacity>
+                  </LinearGradient>
+                </View>
+              ) : (
+                <View style={inicioStyles.tarjeta}>
+                  <IconCalendarTime
+                    size={30}
+                    color='#E42BB8'
+                    strokeWidth={1.8}
+                  />
 
-                {proximaCita ? (
-                  <>
-                    <Text style={inicioStyles.datoTarjeta}>
-                      • {proximaCita.servicio}
-                    </Text>
-                    <Text style={inicioStyles.datoTarjeta}>
-                      • {formatearFechaLarga(proximaCita.fecha)}
-                    </Text>
-                    <Text style={inicioStyles.datoTarjeta}>
-                      • {formatearHora12(proximaCita.hora)}
-                    </Text>
-                  </>
-                ) : (
+                  <Text style={inicioStyles.tituloTarjeta}>Próxima cita</Text>
+
+                  {proximaCita ? (
+                    <>
+                      <Text style={inicioStyles.datoTarjeta}>
+                        • {proximaCita.servicio}
+                      </Text>
+                      <Text style={inicioStyles.datoTarjeta}>
+                        • {formatearFechaLarga(proximaCita.fecha)}
+                      </Text>
+                      <Text style={inicioStyles.datoTarjeta}>
+                        • {formatearHora12(proximaCita.hora)}
+                      </Text>
+                    </>
+                  ) : (
                     <Text style={inicioStyles.datoTarjeta}>
                       No tienes citas próximas
                     </Text>
-                )}
-              </View>
+                  )}
+                </View>
+              )}
 
               <View style={inicioStyles.tarjetaAgendar}>
                 <LinearGradient

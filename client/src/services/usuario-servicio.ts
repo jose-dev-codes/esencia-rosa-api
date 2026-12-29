@@ -8,7 +8,8 @@ export const registrarUsuario = async (
   contrasena: string,
   numeroTelefono: string,
   fechaNacimiento: string,
-  rol?: string
+  rol?: string,
+  especialidades?: number[]
 ) => {
   return peticionPublica('/usuarios', {
     method: 'POST',
@@ -19,7 +20,8 @@ export const registrarUsuario = async (
       contrasena,
       numero_telefono: numeroTelefono,
       fecha_nacimiento: fechaNacimiento,
-      rol: rol === '' ? 'cliente' : rol
+      rol: rol === '' ? 'cliente' : rol,
+      especialidades
     })
   });
 };

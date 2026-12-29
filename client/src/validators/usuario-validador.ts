@@ -9,7 +9,8 @@ export type ErroresRegistro = {
   contrasena?: string,
   numeroTelefono?: string,
   fechaNacimiento?: string,
-  rol?: string
+  rol?: string,
+  especialidades?: string
 };
 
 // Errores por campo de la actualización de usuario.
@@ -191,7 +192,8 @@ export const validarRegistro = (
   contrasena: string,
   numeroTelefono: string,
   fechaNacimiento: string,
-  rol?: string
+  rol?: string,
+  especialidades?: number[]
 ) => {
   const errores: ErroresRegistro = validarDatosPersonales(
     nombres,
@@ -210,6 +212,13 @@ export const validarRegistro = (
   const errorContrasena = validarContrasena(contrasena);
 
   if (errorContrasena) errores.contrasena = errorContrasena;
+
+  const esEspecialistaOAdmin = rol === 'especialista' || rol === 'admin';
+  const especialidadVacia = !especialidades || especialidades.length === 0;
+
+  if (esEspecialistaOAdmin && especialidadVacia) {
+    errores.especialidades = 'La especialidad es obligatoria.';
+  }
 
   return errores;
 };

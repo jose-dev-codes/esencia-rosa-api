@@ -216,9 +216,13 @@ const PantallaUsuarios = () => {
 
       if (especialidades?.respuesta.ok) {
         const nombres = especialidades.datos
-          .map((s: { nombre: string }) => s.nombre)
-          .join(' - ');
-        setEspecialidadesTexto(nombres || 'Sin especialidad.');
+          .map((s: { nombre: string }) => s.nombre);
+
+        const texto = nombres.length > 1
+          ? `${nombres[0]} y ${nombres.length - 1} más`
+          : nombres[0];
+
+        setEspecialidadesTexto(texto || 'Sin especialidad.');
       } else {
         setEspecialidadesTexto('No se pudieron cargar.');
       }
@@ -227,6 +231,20 @@ const PantallaUsuarios = () => {
       console.error('No se pudo conectar con el servidor.', error);
       setEspecialidadesTexto('No se pudieron cargar.');
     }
+  };
+
+  const irAEspecialidades = () => {
+    if (!usuarioSeleccionado) return;
+
+    setModalInfoVisible(false);
+
+    router.push({
+      pathname: '/especialidades',
+      params: {
+        id_usuario: usuarioSeleccionado.id_usuario,
+        nombre: nombreSeleccionado
+      }
+    });
   };
 
   const cambiarPestania = (nuevaPestania: TipoPestania) => {
@@ -613,6 +631,10 @@ const PantallaUsuarios = () => {
             alCerrar={cerrarModalInfo}
             alPresionarCerrar={cerrarModalInfo}
             alPresionarAgendar={() => { }}
+            alPresionarEspecialidades={esEspecialista
+              ? irAEspecialidades
+              : undefined
+            }
             alPresionarHabilitar={() => abrirConfirmacion(
               usuarioSeleccionado?.estado === 'activo'
                 ? 'inhabilitar'

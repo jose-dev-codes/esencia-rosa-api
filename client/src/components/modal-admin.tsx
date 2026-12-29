@@ -1,4 +1,5 @@
-import { Modal, View, Text, ScrollView } from 'react-native';
+import { Modal, View, Text, ScrollView, TouchableOpacity } from 'react-native';
+import { IconPencil } from '@tabler/icons-react-native';
 
 import Boton from '@/components/boton';
 import BotonTarjeta from '@/components/boton-tarjeta';
@@ -35,6 +36,7 @@ type ModalAdminProps = {
   alPresionarCerrar: () => void;
   alPresionarAgendar: () => void;
   alPresionarEditar?: () => void;
+  alPresionarEspecialidades?: () => void;
   alPresionarHabilitar: () => void;
   alPresionarEliminar: () => void;
   elementoSeleccionado: Cita | Servicio | Usuario | null;
@@ -61,6 +63,7 @@ const ModalAdmin = ({
   alPresionarCerrar,
   alPresionarAgendar,
   alPresionarEditar,
+  alPresionarEspecialidades,
   alPresionarHabilitar,
   alPresionarEliminar,
   elementoSeleccionado,
@@ -212,7 +215,7 @@ const ModalAdmin = ({
                   elementoSeleccionado?.estado === 'inactivo'
                     ? serviciosStyles.servicioInactivo
                     : null,
-                  { marginTop: 0, gap: 2 }
+                  { marginTop: 0, gap: 2, position: 'relative' }
                 ]}
               >
                 <Text
@@ -228,7 +231,7 @@ const ModalAdmin = ({
                 <Text
                   style={[
                     serviciosStyles.descripcionModal,
-                    { fontSize: tamañoTextoCorto},
+                    { fontSize: tamañoTextoCorto, marginTop: 3 },
                     elementoSeleccionado?.estado === 'inactivo'
                       ? serviciosStyles.textoInactivo
                       : null
@@ -236,6 +239,19 @@ const ModalAdmin = ({
                 >
                   {tercerDatoCorto}
                 </Text>
+
+                {alPresionarEspecialidades && (
+                  <TouchableOpacity
+                    style={modalBaseStyles.botonFlotante}
+                    onPress={() => alPresionarEspecialidades?.()}
+                  >
+                    <IconPencil
+                      size={30}
+                      color='#E42BB8'
+                      strokeWidth={1.5}
+                    />
+                  </TouchableOpacity>
+                )}
               </View>
             )}
           </ScrollView>

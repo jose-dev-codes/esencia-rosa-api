@@ -1,8 +1,11 @@
 // Importa todas las operaciones de acceso a datos del model de usuarios.
 import * as usuarioModelo from "../models/usuarioModelo.js";
 
+import * as especialidadServicio from "./especialidadServicio.js";
+
 import bcrypt from "bcryptjs";
 import { obtenerFechaActual } from "../utils/validacionUtilidades.js";
+
 // Valida que el usuario exista y esté activo.
 const validarUsuario = async (idUsuario, rolEjecutor) => {
     const usuario = await usuarioModelo.buscarUsuarioPorId(idUsuario);
@@ -36,9 +39,10 @@ export const consultarUsuarioPorCorreo = (correo) => {
 
 // Registra un nuevo usuario.
 export const registrarUsuario = async (datos, usuarioActual = null) => {
-    if ((datos.rol === 'especialista' || datos.rol === 'admin') &&
-        usuarioActual?.rol !== 'admin'
-    ) {
+    const esEspecialistaOAdmin =
+        datos.rol === "especialista" || datos.rol === "admin";
+
+    if (esEspecialistaOAdmin && usuarioActual?.rol !== 'admin') {
         return {
             exito: false,
             error: "Solo un administrador puede registrar a un especialista."
@@ -67,6 +71,15 @@ export const registrarUsuario = async (datos, usuarioActual = null) => {
         };
     }
 
+    if (esEspecialistaOAdmin) {
+        const validacionEspecialidades =
+            await especialidadServicio.validarEspecialidades(
+                datos.especialidades
+            );
+
+        if (!validacionEspecialidades.exito) return validacionEspecialidades;
+    }
+
     const contrasenaHasheada = await bcrypt.hash(datos.contrasena, 10);
 
     const datosConHash = {
@@ -75,6 +88,12 @@ export const registrarUsuario = async (datos, usuarioActual = null) => {
     };
 
     const usuario = await usuarioModelo.crearUsuario(datosConHash);
+
+    if (esEspecialistaOAdmin) {
+        await especialidadServicio.crearEspecialidades(
+            usuario.id_usuario, datos.especialidades
+        );
+    }
 
     return {
         exito: true,
@@ -161,6 +180,17 @@ export const actualizarUsuario = async (id, datos) => {
 
 // Elimina un usuario mediante su identificador.
 export const eliminarUsuario = async (id) => {
+    const totalEspecialidades =
+        await especialidadServicio.contarEspecialidades(id);
+
+    if (totalEspecialidades > 0) {
+        return {
+            exito: false,
+            error: "No se puede eliminar el usuario " +
+                "porque tiene especialidades asignadas."
+        };
+    }
+
     const resultado = await usuarioModelo.eliminarUsuario(id);
 
     if (resultado === 0) {
